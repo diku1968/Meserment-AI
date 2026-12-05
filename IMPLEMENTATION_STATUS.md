@@ -1,5 +1,6 @@
 # Implementation Status — SiteMeasure AI (Aivanta Technologies)
 
+**Repository:** https://github.com/diku1968/Meserment-AI  
 **Brand:** Aivanta Technologies  
 **Product:** SiteMeasure AI — Autonomous Construction Measurement & Billing SaaS  
 **Architecture:** React + Vite + TypeScript (Frontend), Express (Backend), Google Gemini 3.5 Flash Lite (Multimodal AI)
@@ -9,15 +10,15 @@
 ## 1. Executive Summary & Features Implemented
 
 1. **Drawing Comparison & Revised Billing Module (`DrawingComparisonView.tsx`)**:
-   - Supports uploading Previous Work Drawing (Old Drawing) and Current Work Drawing (New Drawing) with revision numbers and scale calibration.
-   - Side-by-side drawing preview and transparent overlay inspection mode with live opacity slider.
-   - AI-powered quantity comparison via Gemini, calculating `Quantity Difference = New Qty - Old Qty`, additional/reduced amounts, confidence levels, and measurement evidence.
-   - Two mandatory billing modes: **Difference Bill** (billing only approved +/- differences) and **Full Revised Bill** (complete revised quantities with reconciliation).
-   - Human-in-the-loop review workflow (`Pending`, `Approve`, `Reject`) ensuring AI never auto-approves billing.
+   - Supports uploading Previous Work Drawing (Old Drawing) and Current Work Drawing (New Drawing) with revision numbers (`Rev-01`, `Rev-02`), drawing dates, and scale calibration.
+   - Dual preview modes: Side-by-side viewer and Live Transparent Overlay Inspection mode with live opacity slider.
+   - AI-powered quantity comparison via backend Gemini API (`/api/drawing-compare`), calculating `Quantity Difference = New Qty - Old Qty`, additional/reduced amounts, confidence scores, and measurement evidence.
+   - Two mandatory billing modes selector: **Mode 1: Difference Bill** (billing only approved +/- differences) and **Mode 2: Full Revised Bill** (complete revised quantities with reconciliation against previous bills).
+   - Human-in-the-loop review workflow (`Pending`, `Approved`, `Rejected`), ensuring AI never auto-approves billing quantities.
 
 2. **Backend Endpoints (`server.ts`)**:
    - `/api/analyze`: Dual blueprint & site progress inspection.
-   - `/api/drawing-compare`: Multimodal Old vs New drawing comparison using Gemini 3.5 Flash Lite.
+   - `/api/drawing-compare`: Multimodal Old vs New drawing comparison using Gemini 3.5 Flash Lite with structured JSON response schema.
    - `/api/reconcile`: Decimal-safe reconciliation and duplicate billing prevention.
 
 3. **Existing Features Preserved**:
@@ -52,3 +53,5 @@
 - **Build Test**: Compiled successfully via Vite (`npm run build`).
 - **TypeScript Check**: `tsc --noEmit` passed with zero errors or warnings.
 - **Linting**: All modules follow strict TypeScript typings and React standards.
+
+**Commit Status:** All changes are fully implemented, compiled, and committed to the workspace repository branch.
