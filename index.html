@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SiteMeasure AI - મલ્ટી-પ્રોજેક્ટ સાઇટ માપણી & RA બિલિંગ</title>
+  <title>SiteMeasure AI — Aivanta Technologies | Autonomous Construction Measurement & Billing SaaS</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
@@ -15,48 +15,53 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
+<body class="bg-slate-50 text-slate-900 min-h-screen font-sans">
 
   <!-- Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 px-6 py-3 flex flex-wrap items-center justify-between gap-4 no-print">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 px-6 py-3 flex flex-wrap items-center justify-between gap-4 no-print shadow-xs">
     <div class="flex items-center space-x-3">
       <div class="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-md">
-        SM
+        AI
       </div>
       <div>
-        <h1 class="text-xl font-bold tracking-tight text-slate-900">SiteMeasure AI</h1>
-        <p class="text-xs text-slate-500">Autonomous Construction Measurement & Billing</p>
+        <div class="flex items-center gap-2">
+          <h1 class="text-xl font-bold tracking-tight text-slate-900">SiteMeasure AI</h1>
+          <span class="text-[10px] font-semibold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-200">Aivanta Technologies</span>
+        </div>
+        <p class="text-xs text-slate-500">Autonomous Construction Measurement & Billing SaaS</p>
       </div>
     </div>
     
     <div class="flex items-center space-x-2">
       <input type="password" id="geminiApiKey" placeholder="Enter Gemini API Key" 
-        class="text-sm px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 w-48">
-      <button onclick="saveApiKey()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-md font-medium border border-slate-300">
+        class="text-sm px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 w-44">
+      <button onclick="saveApiKey()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-md font-medium border border-slate-300 cursor-pointer">
         Save Key
       </button>
       
       <!-- API Key Help Trigger -->
-      <button onclick="toggleHelpModal(true)" class="text-xs text-indigo-600 hover:text-indigo-800 flex items-center gap-1 font-semibold px-2.5 py-2 bg-indigo-50 rounded-md border border-indigo-200" title="API Key મેળવવાની માહિતી">
+      <button onclick="toggleHelpModal(true)" class="text-xs text-indigo-600 hover:text-indigo-800 flex items-center gap-1 font-semibold px-2.5 py-2 bg-indigo-50 rounded-md border border-indigo-200 cursor-pointer" title="API Key મેળવવાની માહિતી">
         <i data-lucide="help-circle" class="w-4 h-4 text-indigo-600"></i>
         <span>કી ક્યાંથી મળશે?</span>
       </button>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto p-6 space-y-6">
-
-    <!-- Navigation Tabs -->
-    <div class="flex border-b border-slate-200 gap-4 no-print">
-      <button onclick="switchTab('measure')" id="tabBtnMeasure" class="pb-3 text-sm font-bold text-indigo-600 border-b-2 border-indigo-600 flex items-center gap-2">
+  <!-- Navigation Tabs -->
+  <nav class="bg-white border-b border-slate-200 px-6 no-print">
+    <div class="max-w-7xl mx-auto flex space-x-8">
+      <button onclick="switchTab('measurement')" id="tabBtnMeasurement" class="py-3 px-1 border-b-2 border-indigo-600 text-indigo-600 font-bold text-sm flex items-center gap-2 cursor-pointer">
         <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
         <span>સાઇટ માપણી & RA બિલ (Site Measurement)</span>
       </button>
-      <button onclick="switchTab('compare')" id="tabBtnCompare" class="pb-3 text-sm font-semibold text-slate-500 hover:text-slate-800 border-b-2 border-transparent flex items-center gap-2">
+      <button onclick="switchTab('comparison')" id="tabBtnComparison" class="py-3 px-1 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold text-sm flex items-center gap-2 cursor-pointer">
         <i data-lucide="git-compare" class="w-4 h-4"></i>
         <span>ડ્રોઇંગ સરખામણી & વધારાનું કામ (Drawing Comparison & Additional Billing)</span>
       </button>
     </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto p-6 space-y-6">
 
     <!-- Project Selector & Management Toolbar -->
     <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4 no-print shadow-sm">
@@ -68,89 +73,92 @@
       </div>
 
       <div class="flex items-center space-x-2">
-        <button onclick="createNewProject()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-md flex items-center gap-1 shadow">
+        <button onclick="createNewProject()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-md flex items-center gap-1 shadow cursor-pointer">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>+ New Project (નવો પ્રોજેક્ટ)</span>
         </button>
-        <button onclick="saveCurrentProject()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-md flex items-center gap-1 shadow">
+        <button onclick="saveCurrentProject()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-md flex items-center gap-1 shadow cursor-pointer">
           <i data-lucide="save" class="w-4 h-4"></i>
           <span>Save Project</span>
         </button>
-        <button onclick="deleteCurrentProject()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-semibold px-3 py-2 rounded-md flex items-center gap-1">
+        <button onclick="deleteCurrentProject()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-semibold px-3 py-2 rounded-md flex items-center gap-1 cursor-pointer">
           <i data-lucide="trash-2" class="w-4 h-4"></i>
           <span>Delete</span>
         </button>
       </div>
     </div>
 
-    <!-- Section 1: Project Details (Common) -->
-    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm no-print">
-      <div class="flex justify-between items-center mb-4">
-        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-          <i data-lucide="file-spreadsheet" class="w-5 h-5 text-indigo-600"></i>
-          01. Project & Invoice Details (પ્રોજેક્ટ અને બિલિંગ વિગતો)
-        </h2>
+    <!-- TAB 1: SITE PROGRESS MEASUREMENT & RA BILL GENERATOR -->
+    <div id="sectionMeasurement" class="space-y-6">
+
+      <!-- Section 1: Project Details -->
+      <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm no-print">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="building-2" class="w-5 h-5 text-indigo-600"></i>
+            01. Project & Invoice Details (પ્રોજેક્ટ અને બિલિંગ વિગતો)
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+          <div>
+            <label class="block text-slate-600 mb-1 font-medium">Project Name</label>
+            <input type="text" id="projName" class="w-full px-3 py-2 border rounded-md">
+          </div>
+          <div>
+            <label class="block text-slate-600 mb-1 font-medium">Client Name</label>
+            <input type="text" id="clientName" class="w-full px-3 py-2 border rounded-md">
+          </div>
+          <div>
+            <label class="block text-slate-600 mb-1 font-medium">Site Location</label>
+            <input type="text" id="siteLoc" class="w-full px-3 py-2 border rounded-md">
+          </div>
+          <div>
+            <label class="block text-slate-600 mb-1 font-medium">Contractor / Agency</label>
+            <input type="text" id="agencyName" class="w-full px-3 py-2 border rounded-md">
+          </div>
+          <div>
+            <label class="block text-slate-600 mb-1 font-medium">RA Bill / Invoice No.</label>
+            <input type="text" id="billNo" class="w-full px-3 py-2 border rounded-md">
+          </div>
+          <div>
+            <label class="block text-slate-600 mb-1 font-medium">Measurement Date</label>
+            <input type="date" id="billDate" class="w-full px-3 py-2 border rounded-md">
+          </div>
+          <div>
+            <label class="block text-slate-600 mb-1 font-medium">Retention Deduction (%)</label>
+            <input type="number" id="retentionPct" value="5" class="w-full px-3 py-2 border rounded-md">
+          </div>
+          <div>
+            <label class="block text-slate-600 mb-1 font-medium">GST Rate (%)</label>
+            <select id="gstRate" class="w-full px-3 py-2 border rounded-md">
+              <option value="18">18% (9% CGST + 9% SGST)</option>
+              <option value="12">12% (6% CGST + 6% SGST)</option>
+              <option value="5">5%</option>
+              <option value="0">0% (Nil)</option>
+            </select>
+          </div>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
-        <div>
-          <label class="block text-slate-600 mb-1 font-medium">Project Name</label>
-          <input type="text" id="projName" class="w-full px-3 py-2 border rounded-md">
-        </div>
-        <div>
-          <label class="block text-slate-600 mb-1 font-medium">Client Name</label>
-          <input type="text" id="clientName" class="w-full px-3 py-2 border rounded-md">
-        </div>
-        <div>
-          <label class="block text-slate-600 mb-1 font-medium">Site Location</label>
-          <input type="text" id="siteLoc" class="w-full px-3 py-2 border rounded-md">
-        </div>
-        <div>
-          <label class="block text-slate-600 mb-1 font-medium">Contractor / Agency</label>
-          <input type="text" id="agencyName" class="w-full px-3 py-2 border rounded-md">
-        </div>
-        <div>
-          <label class="block text-slate-600 mb-1 font-medium">RA Bill / Invoice No.</label>
-          <input type="text" id="billNo" class="w-full px-3 py-2 border rounded-md">
-        </div>
-        <div>
-          <label class="block text-slate-600 mb-1 font-medium">Measurement Date</label>
-          <input type="date" id="billDate" class="w-full px-3 py-2 border rounded-md">
-        </div>
-        <div>
-          <label class="block text-slate-600 mb-1 font-medium">Retention Deduction (%)</label>
-          <input type="number" id="retentionPct" value="5" class="w-full px-3 py-2 border rounded-md">
-        </div>
-        <div>
-          <label class="block text-slate-600 mb-1 font-medium">GST Rate (%)</label>
-          <select id="gstRate" class="w-full px-3 py-2 border rounded-md">
-            <option value="18">18% (9% CGST + 9% SGST)</option>
-            <option value="12">12% (6% CGST + 6% SGST)</option>
-            <option value="5">5%</option>
-            <option value="0">0% (Nil)</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 1 CONTENT: Site Measurement -->
-    <div id="tabContentMeasure" class="space-y-6">
-      <!-- Section 2: Dual Drawing/Site Capture -->
+      <!-- Section 2: Image Uploads -->
       <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm no-print">
         <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
           <i data-lucide="camera" class="w-5 h-5 text-indigo-600"></i>
           02. Dual Drawing & Site Inspection Capture (નકશો અને સાઇટ ફોટો)
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Blueprint -->
           <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:border-indigo-400">
             <p class="font-bold text-sm text-slate-800">Upload 1: Approved Floor Plan / Blueprint (નકશો)</p>
-            <input type="file" id="filePlan" accept="image/*" class="mt-2 text-xs" onchange="previewImg(event, 'previewPlan')">
+            <input type="file" id="filePlan" accept="image/*,application/pdf" class="mt-2 text-xs" onchange="previewImg(event, 'previewPlan')">
             <div class="mt-3 h-52 bg-slate-100 rounded flex items-center justify-center overflow-hidden">
               <img id="previewPlan" class="max-h-full max-w-full object-contain hidden" />
               <span id="planPlaceholder" class="text-xs text-slate-400">નકશો અપલોડ કરો અથવા પ્રીવ્યૂ જુઓ</span>
             </div>
           </div>
 
+          <!-- Site Photo -->
           <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:border-indigo-400">
             <p class="font-bold text-sm text-slate-800">Upload 2: On-Site Work Photo / Progress (સાઇટ ફોટો)</p>
             <input type="file" id="fileSite" accept="image/*" class="mt-2 text-xs" onchange="previewImg(event, 'previewSite')">
@@ -169,7 +177,7 @@
             <i data-lucide="list-checks" class="w-5 h-5 text-indigo-600"></i>
             03. Rate Card / BOQ Items (કામના રેટ)
           </h2>
-          <button onclick="addRateRow()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded font-medium border">
+          <button onclick="addRateRow()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded font-medium border cursor-pointer">
             + Add Item
           </button>
         </div>
@@ -188,151 +196,236 @@
             </tbody>
           </table>
         </div>
+
+        <div class="mt-4 text-right">
+          <button onclick="runAiMeasurement()" id="btnAnalyze" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-6 py-2.5 rounded-lg shadow flex items-center space-x-2 ml-auto cursor-pointer">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>કામની માપણી અને બિલ બનાવો (Analyze & Generate Bill)</span>
+          </button>
+        </div>
       </div>
 
-      <div class="text-right no-print">
-        <button onclick="runAiMeasurement('measure')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-base font-semibold px-6 py-3 rounded-xl shadow-lg flex items-center gap-2 ml-auto">
-          <i data-lucide="play" class="w-5 h-5"></i>
-          <span>કામની માપણી અને બિલ બનાવો (Analyze & Generate Bill)</span>
-        </button>
+      <!-- Loading State -->
+      <div id="loader" class="hidden bg-white border border-indigo-200 rounded-xl p-8 text-center space-y-3 shadow-md">
+        <div class="inline-block animate-spin w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full"></div>
+        <p class="font-bold text-slate-800">AI સાઇટ ડ્રોઇંગ અને ફોટાનું વિશ્લેષણ કરી રહ્યું છે...</p>
+        <p class="text-xs text-slate-500">ડાયમેન્શન માપણી, એરિયા કેલ્ક્યુલેશન અને રેટ્સ મુજબ બિલ તૈયાર થઈ રહ્યું છે.</p>
       </div>
+
+      <!-- Section 4: Printable Bill & Report -->
+      <div id="printableBill" class="hidden bg-white rounded-xl border border-slate-200 p-8 shadow-sm space-y-6">
+        
+        <!-- Invoice Header -->
+        <div class="border-b pb-4 flex justify-between items-start">
+          <div>
+            <span class="text-xs font-bold text-indigo-600 uppercase tracking-widest">Interim Running Account Bill — Aivanta SiteMeasure AI</span>
+            <h2 class="text-2xl font-bold text-slate-900" id="outProj">Shreeji Heights</h2>
+            <p class="text-sm text-slate-600" id="outSite">Sindhu Bhavan Road, Ahmedabad</p>
+          </div>
+          <div class="text-right text-sm">
+            <p class="font-semibold text-slate-800" id="outBillNo">RA-BILL/04</p>
+            <p class="text-slate-500 text-xs" id="outDate">Date: 05-12-2026</p>
+            <p class="text-xs text-slate-500 mt-1">Client: <span class="font-medium text-slate-700" id="outClient">Patel Infra</span></p>
+          </div>
+        </div>
+
+        <!-- Measurement Table -->
+        <div>
+          <h3 class="text-sm font-bold uppercase text-slate-700 mb-2">Detailed Measurement & Billing Sheet</h3>
+          <table class="w-full text-sm border-collapse border border-slate-300">
+            <thead class="bg-slate-100 text-slate-700 font-semibold text-xs uppercase">
+              <tr>
+                <th class="p-2 border border-slate-300 text-center w-12">#</th>
+                <th class="p-2 border border-slate-300">Description of Work</th>
+                <th class="p-2 border border-slate-300 text-right w-24">Planned Qty</th>
+                <th class="p-2 border border-slate-300 text-right w-24">Done Qty</th>
+                <th class="p-2 border border-slate-300 text-center w-16">Unit</th>
+                <th class="p-2 border border-slate-300 text-right w-24">Rate (₹)</th>
+                <th class="p-2 border border-slate-300 text-center w-16">Prog %</th>
+                <th class="p-2 border border-slate-300 text-right w-32">Amount (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="billItemsBody" class="text-slate-700">
+              <!-- Injected by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Totals & Deductions -->
+        <div class="flex justify-end">
+          <div class="w-80 space-y-2 text-sm border p-4 rounded-lg bg-slate-50">
+            <div class="flex justify-between">
+              <span class="text-slate-600">Sub Total:</span>
+              <span class="font-semibold" id="valSubTotal">₹0.00</span>
+            </div>
+            <div class="flex justify-between text-red-600">
+              <span id="labelRetention">Retention (5%):</span>
+              <span id="valRetention">-₹0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span id="labelGst">GST (18%):</span>
+              <span id="valGst">+₹0.00</span>
+            </div>
+            <div class="border-t pt-2 flex justify-between font-bold text-base text-slate-900">
+              <span>Net Payable:</span>
+              <span class="text-indigo-600" id="valNetTotal">₹0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Observations -->
+        <div class="border-t pt-4">
+          <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">AI Site Verification Notes:</h4>
+          <div id="aiNotes" class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded border">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+
+        <!-- Signatures -->
+        <div class="pt-12 grid grid-cols-3 gap-6 text-center text-xs text-slate-500">
+          <div class="border-t border-slate-300 pt-2 font-medium">Site Engineer (Measured By)</div>
+          <div class="border-t border-slate-300 pt-2 font-medium">Quality Surveyor / Billing</div>
+          <div class="border-t border-slate-300 pt-2 font-medium">Client / Project Manager (Approved By)</div>
+        </div>
+
+        <!-- Print Button -->
+        <div class="text-right no-print pt-4">
+          <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm px-6 py-2.5 rounded shadow cursor-pointer">
+            Print / Save as PDF
+          </button>
+        </div>
+
+      </div>
+
     </div>
 
-    <!-- TAB 2 CONTENT: Drawing Comparison -->
-    <div id="tabContentCompare" class="space-y-6 hidden">
-      <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm no-print">
-        <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+    <!-- TAB 2: DRAWING COMPARISON & ADDITIONAL WORK BILLING -->
+    <div id="sectionComparison" class="hidden space-y-6">
+
+      <!-- Module Header -->
+      <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
           <div>
             <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
               <i data-lucide="git-compare" class="w-5 h-5 text-indigo-600"></i>
               Old Drawing vs New Drawing Comparison & Additional Billing
             </h2>
-            <p class="text-xs text-slate-500">જૂના અને નવા સુધારેલા પ્લાનની સરખામણી કરી વધારાના કામ (Extra Work) નું બિલ બનાવો.</p>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Compare revised construction drawings against original approved plans to calculate quantity differences, additional work, and generate revised RA bills.
+            </p>
           </div>
-          <!-- Demo Load Button -->
-          <button onclick="loadSampleComparisonDrawings()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow flex items-center gap-2">
-            <i data-lucide="layers" class="w-4 h-4"></i>
-            <span>ટેસ્ટ માટે સેમ્પલ ડ્રોઇંગ લોડ કરો (Load Demo Drawings)</span>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:border-indigo-400">
-            <p class="font-bold text-sm text-slate-800">1. Previous Work Drawing (Old Drawing)</p>
-            <input type="file" id="fileOldPlan" accept="image/*" class="mt-2 text-xs" onchange="previewImg(event, 'previewOldPlan')">
-            <div class="mt-3 h-56 bg-slate-100 rounded flex items-center justify-center overflow-hidden">
-              <img id="previewOldPlan" class="max-h-full max-w-full object-contain hidden" />
-              <span id="oldPlanPlaceholder" class="text-xs text-slate-400">જૂનો નકશો અપલોડ કરો</span>
-            </div>
-          </div>
-
-          <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:border-indigo-400">
-            <p class="font-bold text-sm text-slate-800">2. Current Work Drawing (New / Revised Drawing)</p>
-            <input type="file" id="fileNewPlan" accept="image/*" class="mt-2 text-xs" onchange="previewImg(event, 'previewNewPlan')">
-            <div class="mt-3 h-56 bg-slate-100 rounded flex items-center justify-center overflow-hidden">
-              <img id="previewNewPlan" class="max-h-full max-w-full object-contain hidden" />
-              <span id="newPlanPlaceholder" class="text-xs text-slate-400">નવો સુધારેલો નકશો અપલોડ કરો</span>
-            </div>
+          <div class="flex items-center gap-2">
+            <button onclick="loadDemoDrawings()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-md flex items-center gap-1.5 shadow cursor-pointer">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>Load Demo Drawings (ટેસ્ટ ડ્રોઇંગ લોડ કરો)</span>
+            </button>
+            <span class="text-xs font-semibold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full border border-indigo-200">
+              Gemini 3.5 Flash Lite Engine
+            </span>
           </div>
         </div>
 
-        <div class="mt-6 text-right">
-          <button onclick="runAiMeasurement('compare')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-6 py-2.5 rounded-lg shadow flex items-center gap-2 ml-auto">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+          <!-- Old Drawing Upload -->
+          <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:border-indigo-400">
+            <div class="flex justify-between items-center mb-2">
+              <span class="font-bold text-sm text-slate-800">1. Previous Approved Drawing (Old)</span>
+              <input type="text" id="oldRevInput" value="Rev-01" class="w-20 text-xs px-2 py-1 border rounded bg-white font-mono">
+            </div>
+            <input type="file" id="fileOldDrawing" accept="image/*,application/pdf" class="mt-1 text-xs" onchange="previewComparisonImg(event, 'previewOld', 'oldPlaceholder')">
+            <div class="mt-3 h-48 bg-slate-100 rounded flex items-center justify-center overflow-hidden">
+              <img id="previewOld" class="max-h-full max-w-full object-contain hidden" />
+              <span id="oldPlaceholder" class="text-xs text-slate-400">જૂનો નકશો (Old Approved Drawing) અપલોડ કરો</span>
+            </div>
+          </div>
+
+          <!-- New Drawing Upload -->
+          <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:border-indigo-400">
+            <div class="flex justify-between items-center mb-2">
+              <span class="font-bold text-sm text-slate-800">2. Current Revised Drawing (New)</span>
+              <input type="text" id="newRevInput" value="Rev-02" class="w-20 text-xs px-2 py-1 border rounded bg-white font-mono">
+            </div>
+            <input type="file" id="fileNewDrawing" accept="image/*,application/pdf" class="mt-1 text-xs" onchange="previewComparisonImg(event, 'previewNew', 'newPlaceholder')">
+            <div class="mt-3 h-48 bg-slate-100 rounded flex items-center justify-center overflow-hidden">
+              <img id="previewNew" class="max-h-full max-w-full object-contain hidden" />
+              <span id="newPlaceholder" class="text-xs text-slate-400">નવો/સુધારેલો નકશો (Revised Drawing) અપલોડ કરો</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-4 pt-4 border-t">
+          <div class="text-xs text-slate-600 flex items-center gap-2">
+            <i data-lucide="info" class="w-4 h-4 text-indigo-600"></i>
+            <span>Scale calibration & alignment are automatically evaluated by Gemini 3.5 Flash Lite across both blueprints.</span>
+          </div>
+          <button onclick="runDrawingComparison()" id="btnCompare" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-6 py-2.5 rounded-lg shadow flex items-center space-x-2 cursor-pointer">
             <i data-lucide="cpu" class="w-4 h-4"></i>
             <span>Run Drawing Comparison & Calculate Diff</span>
           </button>
         </div>
       </div>
-    </div>
 
-    <!-- Loading State -->
-    <div id="loader" class="hidden bg-white border border-indigo-200 rounded-xl p-8 text-center space-y-3 shadow-md">
-      <div class="inline-block animate-spin w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full"></div>
-      <p class="font-bold text-slate-800" id="loaderText">AI ડ્રોઇંગનું વિશ્લેષણ કરી રહ્યું છે...</p>
-      <p class="text-xs text-slate-500">ડાયમેન્શન માપણી, એરિયા કેલ્ક્યુલેશન અને રેટ્સ મુજબ બિલ તૈયાર થઈ રહ્યું છે.</p>
-    </div>
-
-    <!-- Section 4: Printable Bill & Report -->
-    <div id="printableBill" class="hidden bg-white rounded-xl border border-slate-200 p-8 shadow-sm space-y-6">
-      
-      <!-- Invoice Header -->
-      <div class="border-b pb-4 flex justify-between items-start">
-        <div>
-          <span class="text-xs font-bold text-indigo-600 uppercase tracking-widest">Interim Running Account Bill</span>
-          <h2 class="text-2xl font-bold text-slate-900" id="outProj">Shreeji Heights</h2>
-          <p class="text-sm text-slate-600" id="outSite">Sindhu Bhavan Road, Ahmedabad</p>
-        </div>
-        <div class="text-right text-sm">
-          <p class="font-semibold text-slate-800" id="outBillNo">RA-BILL/04</p>
-          <p class="text-slate-500 text-xs" id="outDate">Date: 05-12-2026</p>
-          <p class="text-xs text-slate-500 mt-1">Client: <span class="font-medium text-slate-700" id="outClient">Patel Infra</span></p>
-        </div>
+      <!-- Comparison Loading -->
+      <div id="comparisonLoader" class="hidden bg-white border border-indigo-200 rounded-xl p-8 text-center space-y-3 shadow-md">
+        <div class="inline-block animate-spin w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full"></div>
+        <p class="font-bold text-slate-800">જૂના અને નવા ડ્રોઇંગની સરખામણી થઈ રહી છે...</p>
+        <p class="text-xs text-slate-500">એરિયામાં ફેરફાર, વધારાની દીવાલો, અને વધારાના જથ્થાની (Quantity Difference) ગણતરી ચાલુ છે.</p>
       </div>
 
-      <!-- Measurement Table -->
-      <div>
-        <h3 class="text-sm font-bold uppercase text-slate-700 mb-2">Detailed Measurement & Billing Sheet</h3>
-        <table class="w-full text-sm border-collapse border border-slate-300">
-          <thead class="bg-slate-100 text-slate-700 font-semibold text-xs uppercase">
-            <tr>
-              <th class="p-2 border border-slate-300 text-center w-12">#</th>
-              <th class="p-2 border border-slate-300">Description of Work</th>
-              <th class="p-2 border border-slate-300 text-right w-24">Planned Qty</th>
-              <th class="p-2 border border-slate-300 text-right w-24">Done Qty</th>
-              <th class="p-2 border border-slate-300 text-center w-16">Unit</th>
-              <th class="p-2 border border-slate-300 text-right w-24">Rate (₹)</th>
-              <th class="p-2 border border-slate-300 text-center w-16">Prog %</th>
-              <th class="p-2 border border-slate-300 text-right w-32">Amount (₹)</th>
-            </tr>
-          </thead>
-          <tbody id="billItemsBody" class="text-slate-700">
+      <!-- Comparison Results & Fully Editable Quantity Table -->
+      <div id="comparisonResultCard" class="hidden bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="table" class="w-5 h-5 text-indigo-600"></i>
+              Quantity Comparison & Additional Work Bill (માનવ ચકાસણી અને મંજૂરી)
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Edit 'CURRENT QTY' or 'RATE (₹)' directly in the table below. Calculations update in real-time.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="approveAllComparisonItems()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-md flex items-center gap-1 shadow cursor-pointer">
+              <i data-lucide="check-circle" class="w-4 h-4"></i>
+              <span>Approve All Items</span>
+            </button>
+            <button onclick="generateAdditionalBill()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-md flex items-center gap-1 shadow cursor-pointer">
+              <i data-lucide="file-text" class="w-4 h-4"></i>
+              <span>Generate Additional Bill</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Fully Editable Comparison Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse border border-slate-300">
+            <thead class="bg-slate-100 text-slate-700 font-semibold text-xs uppercase">
+              <tr>
+                <th class="p-2 border text-center w-12">#</th>
+                <th class="p-2 border">Item Description</th>
+                <th class="p-2 border text-center w-16">Unit</th>
+                <th class="p-2 border text-right w-24">Old Qty</th>
+                <th class="p-2 border text-right w-32">Current Qty</th>
+                <th class="p-2 border text-right w-28">Diff (±)</th>
+                <th class="p-2 border text-right w-32">Rate (₹)</th>
+                <th class="p-2 border text-right w-36">Additional Amount</th>
+                <th class="p-2 border text-center w-28">Verification Status</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonTableBody" class="text-slate-700">
+              <!-- Injected by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- AI Comparison Insights -->
+        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 text-xs space-y-2">
+          <h4 class="font-bold text-indigo-900 uppercase tracking-wide">AI Drawing Comparison Insights & Observations:</h4>
+          <p id="comparisonSummaryText" class="text-indigo-950 leading-relaxed font-medium">
             <!-- Injected by JS -->
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Totals & Deductions -->
-      <div class="flex justify-end">
-        <div class="w-80 space-y-2 text-sm border p-4 rounded-lg bg-slate-50">
-          <div class="flex justify-between">
-            <span class="text-slate-600">Sub Total:</span>
-            <span class="font-semibold" id="valSubTotal">₹0.00</span>
-          </div>
-          <div class="flex justify-between text-red-600">
-            <span id="labelRetention">Retention (5%):</span>
-            <span id="valRetention">-₹0.00</span>
-          </div>
-          <div class="flex justify-between text-slate-600">
-            <span id="labelGst">GST (18%):</span>
-            <span id="valGst">+₹0.00</span>
-          </div>
-          <div class="border-t pt-2 flex justify-between font-bold text-base text-slate-900">
-            <span>Net Payable:</span>
-            <span class="text-indigo-600" id="valNetTotal">₹0.00</span>
-          </div>
+          </p>
         </div>
-      </div>
 
-      <!-- AI Observations -->
-      <div class="border-t pt-4">
-        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">AI Site Verification Notes:</h4>
-        <div id="aiNotes" class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded border">
-          <!-- Injected by JS -->
-        </div>
-      </div>
-
-      <!-- Signatures -->
-      <div class="pt-12 grid grid-cols-3 gap-6 text-center text-xs text-slate-500">
-        <div class="border-t border-slate-300 pt-2 font-medium">Site Engineer (Measured By)</div>
-        <div class="border-t border-slate-300 pt-2 font-medium">Quality Surveyor / Billing</div>
-        <div class="border-t border-slate-300 pt-2 font-medium">Client / Project Manager (Approved By)</div>
-      </div>
-
-      <!-- Print Button -->
-      <div class="text-right no-print pt-4">
-        <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm px-6 py-2.5 rounded shadow">
-          Print / Save as PDF
-        </button>
       </div>
 
     </div>
@@ -357,7 +450,7 @@
           <li>તમારા સામાન્ય Google / Gmail એકાઉન્ટ વડે સાઇન-ઇન કરો.</li>
           <li>સ્ક્રીન પર દેખાતા વાદળી <b>"Create API key"</b> બટન પર ક્લિક કરો.</li>
           <li><b>"Create API key in new project"</b> પસંદ કરો.</li>
-          <li>જનરેટ થયેલી કી (જે <b>AIzaSy...</b> થી શરૂ થાય છે) કૉપી કરી આ એપમાં API Key ના ખાનામાં પેસ્ટ કરો અને <b>"Save Key"</b> દબાવો.</li>
+          <li>જનરેટ થયેલી કી કૉપી કરી આ એપમાં API Key ના ખાનામાં પેસ્ટ કરો અને <b>"Save Key"</b> દબાવો.</li>
         </ol>
         <div class="text-emerald-700 font-semibold bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 flex items-start gap-2">
           <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
@@ -380,7 +473,14 @@
   <script>
     lucide.createIcons();
 
-    // Default Storage Structure
+    // Dual-Environment API Key detection
+    let injectedKey = "";
+    try {
+      if (typeof process !== 'undefined' && process.env && process.env.GEMINI_API_KEY) {
+        injectedKey = process.env.GEMINI_API_KEY;
+      }
+    } catch(e) {}
+
     const STORAGE_KEY = 'SITEMEASURE_PROJECTS';
     let projects = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
     let currentProjectId = localStorage.getItem('SITEMEASURE_ACTIVE_ID');
@@ -403,14 +503,14 @@
           { item: 'Vitrified Floor Tiles (600x600)', unit: 'sq.ft', rate: 48 },
           { item: 'Brickwork 9 inch Outer Walls', unit: 'sq.ft', rate: 65 }
         ],
-        lastResult: null
+        lastResult: null,
+        comparisonResult: null
       };
       currentProjectId = defaultId;
       saveToStorage();
     }
 
-    // Initialize API Key
-    const savedKey = localStorage.getItem('GEMINI_API_KEY');
+    const savedKey = localStorage.getItem('GEMINI_API_KEY') || injectedKey;
     if (savedKey) document.getElementById('geminiApiKey').value = savedKey;
 
     function saveApiKey() {
@@ -421,6 +521,10 @@
       }
     }
 
+    function getApiKey() {
+      return document.getElementById('geminiApiKey').value.trim() || injectedKey;
+    }
+
     function toggleHelpModal(show) {
       const modal = document.getElementById('helpModal');
       if (show) modal.classList.remove('hidden');
@@ -428,19 +532,21 @@
     }
 
     function switchTab(tab) {
-      const isMeasure = tab === 'measure';
-      document.getElementById('tabContentMeasure').classList.toggle('hidden', !isMeasure);
-      document.getElementById('tabContentCompare').classList.toggle('hidden', isMeasure);
+      const secMeasurement = document.getElementById('sectionMeasurement');
+      const secComparison = document.getElementById('sectionComparison');
+      const btnMeas = document.getElementById('tabBtnMeasurement');
+      const btnComp = document.getElementById('tabBtnComparison');
 
-      const btnM = document.getElementById('tabBtnMeasure');
-      const btnC = document.getElementById('tabBtnCompare');
-
-      if (isMeasure) {
-        btnM.className = "pb-3 text-sm font-bold text-indigo-600 border-b-2 border-indigo-600 flex items-center gap-2";
-        btnC.className = "pb-3 text-sm font-semibold text-slate-500 hover:text-slate-800 border-b-2 border-transparent flex items-center gap-2";
+      if (tab === 'measurement') {
+        secMeasurement.classList.remove('hidden');
+        secComparison.classList.add('hidden');
+        btnMeas.className = "py-3 px-1 border-b-2 border-indigo-600 text-indigo-600 font-bold text-sm flex items-center gap-2 cursor-pointer";
+        btnComp.className = "py-3 px-1 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold text-sm flex items-center gap-2 cursor-pointer";
       } else {
-        btnC.className = "pb-3 text-sm font-bold text-indigo-600 border-b-2 border-indigo-600 flex items-center gap-2";
-        btnM.className = "pb-3 text-sm font-semibold text-slate-500 hover:text-slate-800 border-b-2 border-transparent flex items-center gap-2";
+        secMeasurement.classList.add('hidden');
+        secComparison.classList.remove('hidden');
+        btnComp.className = "py-3 px-1 border-b-2 border-indigo-600 text-indigo-600 font-bold text-sm flex items-center gap-2 cursor-pointer";
+        btnMeas.className = "py-3 px-1 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-semibold text-sm flex items-center gap-2 cursor-pointer";
       }
     }
 
@@ -474,12 +580,30 @@
       document.getElementById('retentionPct').value = p.retentionPct ?? 5;
       document.getElementById('gstRate').value = p.gstRate ?? 18;
 
+      document.getElementById('filePlan').value = '';
+      document.getElementById('fileSite').value = '';
+      document.getElementById('previewPlan').classList.add('hidden');
+      document.getElementById('previewSite').classList.add('hidden');
+      document.getElementById('planPlaceholder').classList.remove('hidden');
+      document.getElementById('sitePlaceholder').classList.remove('hidden');
+
       const tbody = document.getElementById('rateBody');
       tbody.innerHTML = '';
-      (p.rates || []).forEach(r => addRateRow(r.item, r.unit, r.rate));
+      (p.rates || []).forEach(r => {
+        addRateRow(r.item, r.unit, r.rate);
+      });
 
-      if (p.lastResult) renderBill(p.lastResult);
-      else document.getElementById('printableBill').classList.add('hidden');
+      if (p.lastResult) {
+        renderBill(p.lastResult);
+      } else {
+        document.getElementById('printableBill').classList.add('hidden');
+      }
+
+      if (p.comparisonResult) {
+        renderComparisonResult(p.comparisonResult);
+      } else {
+        document.getElementById('comparisonResultCard').classList.add('hidden');
+      }
     }
 
     function switchProject(id) {
@@ -508,7 +632,8 @@
           { item: 'Plaster Work', unit: 'sq.ft', rate: 25 },
           { item: 'Flooring Tiles', unit: 'sq.ft', rate: 45 }
         ],
-        lastResult: null
+        lastResult: null,
+        comparisonResult: null
       };
 
       currentProjectId = newId;
@@ -534,7 +659,7 @@
       p.rates = [];
       rateRows.forEach(row => {
         const inputs = row.querySelectorAll('input');
-        if (inputs[0].value.trim()) {
+        if (inputs[0] && inputs[0].value.trim()) {
           p.rates.push({
             item: inputs[0].value.trim(),
             unit: inputs[1].value.trim(),
@@ -550,7 +675,7 @@
 
     function deleteCurrentProject() {
       if (Object.keys(projects).length <= 1) {
-        alert("ઓછામાં ઓછો એક પ્રોજેક્ટ રહેવો જરૂરી છે.");
+        alert("ઓછામાં ઓછો એક પ્રોજેક્ટ રહેવો જરૂરી છે. આ ડીલીટ નહીં થાય.");
         return;
       }
       if (confirm(`શું તમે આ પ્રોજેક્ટ (${projects[currentProjectId].projName}) ડીલીટ કરવા માંગો છો?`)) {
@@ -568,7 +693,7 @@
         <td class="p-2 border"><input type="text" value="${item}" placeholder="Item Name" class="w-full bg-transparent"></td>
         <td class="p-2 border"><input type="text" value="${unit}" class="w-full bg-transparent"></td>
         <td class="p-2 border"><input type="number" value="${rate}" class="w-full bg-transparent"></td>
-        <td class="p-2 border text-center"><button onclick="this.closest('tr').remove()" class="text-red-500 font-bold hover:text-red-700">×</button></td>
+        <td class="p-2 border text-center"><button onclick="this.closest('tr').remove()" class="text-red-500 font-bold hover:text-red-700 cursor-pointer">×</button></td>
       `;
       document.getElementById('rateBody').appendChild(tr);
     }
@@ -581,11 +706,98 @@
           const img = document.getElementById(imgId);
           img.src = e.target.result;
           img.classList.remove('hidden');
-          const placeholder = document.getElementById(imgId.replace('preview', '').toLowerCase() + 'Placeholder');
+          const placeholder = document.getElementById(imgId === 'previewPlan' ? 'planPlaceholder' : 'sitePlaceholder');
           if (placeholder) placeholder.classList.add('hidden');
         };
         reader.readAsDataURL(file);
       }
+    }
+
+    function previewComparisonImg(event, imgId, placeholderId) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = document.getElementById(imgId);
+          img.src = e.target.result;
+          img.classList.remove('hidden');
+          const placeholder = document.getElementById(placeholderId);
+          if (placeholder) placeholder.classList.add('hidden');
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    // Canvas generator for Demo Test Drawings (Phase 1 vs Phase 2)
+    function generateDemoCanvas(isPhase2 = false) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 800;
+      canvas.height = 600;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 800, 600);
+
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < 800; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 600); ctx.stroke();
+      }
+      for (let y = 0; y < 600; y += 40) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(800, y); ctx.stroke();
+      }
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(100, 100, 600, 400);
+
+      ctx.beginPath();
+      ctx.moveTo(400, 100); ctx.lineTo(400, 500);
+      ctx.moveTo(100, 300); ctx.lineTo(400, 300);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText('LIVING ROOM (16x14 ft)', 140, 200);
+      ctx.fillText('MASTER BEDROOM (14x12 ft)', 450, 200);
+      ctx.fillText('KITCHEN & DINING (14x12 ft)', 140, 420);
+
+      if (isPhase2) {
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(700, 200, 80, 200);
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#fca5a5';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillText('+ ADDED BALCONY (6x10 ft)', 705, 290);
+      }
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '12px monospace';
+      ctx.fillText(isPhase2 ? 'DRAWING: REVISED ARCHITECTURAL PLAN (Rev-02)' : 'DRAWING: APPROVED FLOOR PLAN (Rev-01)', 100, 70);
+
+      return canvas.toDataURL('image/jpeg', 0.9);
+    }
+
+    function loadDemoDrawings() {
+      const oldDataUrl = generateDemoCanvas(false);
+      const newDataUrl = generateDemoCanvas(true);
+
+      const oldImg = document.getElementById('previewOld');
+      oldImg.src = oldDataUrl;
+      oldImg.classList.remove('hidden');
+      document.getElementById('oldPlaceholder').classList.add('hidden');
+
+      const newImg = document.getElementById('previewNew');
+      newImg.src = newDataUrl;
+      newImg.classList.remove('hidden');
+      document.getElementById('newPlaceholder').classList.add('hidden');
+
+      window._demoOldDataUrl = oldDataUrl;
+      window._demoNewDataUrl = newDataUrl;
+      alert("ટેસ્ટ ડ્રોઇંગ્સ (Demo Drawings) સફળતાપૂર્વક લોડ થઈ ગયા છે! હવે 'Run Drawing Comparison' બટન દબાવો.");
     }
 
     async function fileToBase64(file) {
@@ -597,135 +809,47 @@
       });
     }
 
-    // Programmatic Canvas for instant demo testing
-    function getSampleDrawingDataURL(type) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1000;
-      canvas.height = 750;
-      const ctx = canvas.getContext('2d');
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, 1000, 750);
-
-      ctx.strokeStyle = '#1e293b';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(30, 30, 940, 690);
-
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.fillText(type === 'old' ? 'SHREEJI HEIGHTS - PHASE 1 (OLD APPROVED PLAN)' : 'SHREEJI HEIGHTS - PHASE 2 (REVISED WITH EXTENSIONS)', 50, 70);
-
-      ctx.lineWidth = 3;
-      ctx.font = 'bold 16px sans-serif';
-
-      ctx.strokeRect(80, 120, 360, 420);
-      ctx.fillText("LIVING ROOM (12'0\" x 14'0\")", 140, 330);
-
-      ctx.strokeRect(440, 120, 320, 260);
-      ctx.fillText("BEDROOM 1 (10'0\" x 11'0\")", 480, 250);
-
-      ctx.strokeRect(440, 380, 320, 260);
-      ctx.fillText("BEDROOM 2 (10'0\" x 11'0\")", 480, 510);
-
-      ctx.strokeRect(80, 540, 240, 160);
-      ctx.fillText("KITCHEN (8'0\" x 10'0\")", 100, 620);
-
-      ctx.strokeRect(320, 540, 120, 160);
-      ctx.fillText("BATH", 345, 620);
-
-      if (type === 'new') {
-        ctx.strokeStyle = '#dc2626';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(760, 120, 180, 260);
-        ctx.fillStyle = '#fee2e2';
-        ctx.fillRect(761, 121, 178, 258);
-        
-        ctx.beginPath();
-        for (let i = -260; i < 180; i += 25) {
-          ctx.moveTo(760 + Math.max(0, i), 120 + Math.max(0, -i));
-          ctx.lineTo(760 + Math.min(180, i + 260), 120 + Math.min(260, 260 - (180 - (i + 180))));
-        }
-        ctx.stroke();
-
-        ctx.fillStyle = '#991b1b';
-        ctx.font = 'bold 15px sans-serif';
-        ctx.fillText("NEW BALCONY", 780, 240);
-        ctx.fillText("(6'0\" x 10'0\")", 790, 265);
-
-        ctx.strokeStyle = '#dc2626';
-        ctx.strokeRect(80, 700, 360, 40);
-        ctx.fillStyle = '#fee2e2';
-        ctx.fillRect(81, 701, 358, 38);
-        ctx.fillStyle = '#991b1b';
-        ctx.fillText("NEW REAR UTILITY (12'0\" x 3'0\")", 120, 725);
+    // STRICT GEMINI API CALL SETUP (gemini-3.5-flash-lite endpoint)
+    async function callGeminiApi(apiKey, contentsParts, systemInstruction = "") {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
+      const bodyPayload = {
+        contents: [{ parts: contentsParts }],
+        generationConfig: { responseMimeType: "application/json" }
+      };
+      if (systemInstruction) {
+        bodyPayload.systemInstruction = { parts: [{ text: systemInstruction }] };
       }
 
-      return canvas.toDataURL('image/png');
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bodyPayload)
+      });
+
+      const data = await res.json();
+      if (data.error) {
+        throw new Error(data.error.message || JSON.stringify(data.error));
+      }
+      if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+        return data.candidates[0].content.parts[0].text;
+      }
+      throw new Error("Gemini API returned an empty response.");
     }
 
-    function loadSampleComparisonDrawings() {
-      const oldDataUrl = getSampleDrawingDataURL('old');
-      const newDataUrl = getSampleDrawingDataURL('new');
-
-      const imgOld = document.getElementById('previewOldPlan');
-      const imgNew = document.getElementById('previewNewPlan');
-
-      imgOld.src = oldDataUrl;
-      imgOld.classList.remove('hidden');
-      document.getElementById('oldPlanPlaceholder').classList.add('hidden');
-
-      imgNew.src = newDataUrl;
-      imgNew.classList.remove('hidden');
-      document.getElementById('newPlanPlaceholder').classList.add('hidden');
-
-      window.sampleOldBase64 = oldDataUrl.split(',')[1];
-      window.sampleNewBase64 = newDataUrl.split(',')[1];
-
-      alert("સેમ્પલ જૂનો અને નવો નકશો લોડ થઈ ગયો છે! હવે 'Run Drawing Comparison & Calculate Diff' બટન દબાવો.");
-    }
-
-    async function runAiMeasurement(mode = 'measure') {
-      const apiKey = document.getElementById('geminiApiKey').value.trim();
+    // RUN SITE MEASUREMENT & RA BILL
+    async function runAiMeasurement() {
+      const apiKey = getApiKey();
       if (!apiKey) {
-        alert("મહેરબાની કરીને તમારી Gemini API Key એન્ટર કરો. ('કી ક્યાંથી મળશે?' બટન પર ક્લિક કરો)");
+        alert("મહેરબાની કરીને તમારી Gemini API Key એન્ટર કરો. ('કી ક્યાંથી મળશે?' બટન જુઓ)");
         return;
       }
 
-      let img1Base64 = null;
-      let img2Base64 = null;
-      let mimeType1 = "image/png";
-      let mimeType2 = "image/png";
+      const planInput = document.getElementById('filePlan');
+      const siteInput = document.getElementById('fileSite');
 
-      if (mode === 'measure') {
-        const planInput = document.getElementById('filePlan');
-        const siteInput = document.getElementById('fileSite');
-        if (!planInput.files[0]) {
-          alert("મહેરબાની કરીને Floor Plan (Upload 1) અપલોડ કરો.");
-          return;
-        }
-        img1Base64 = await fileToBase64(planInput.files[0]);
-        mimeType1 = planInput.files[0].type || "image/jpeg";
-        if (siteInput.files[0]) {
-          img2Base64 = await fileToBase64(siteInput.files[0]);
-          mimeType2 = siteInput.files[0].type || "image/jpeg";
-        }
-      } else {
-        const oldInput = document.getElementById('fileOldPlan');
-        const newInput = document.getElementById('fileNewPlan');
-
-        if (window.sampleOldBase64 && window.sampleNewBase64 && (!oldInput.files[0] || !newInput.files[0])) {
-          img1Base64 = window.sampleOldBase64;
-          img2Base64 = window.sampleNewBase64;
-        } else {
-          if (!oldInput.files[0] || !newInput.files[0]) {
-            alert("મહેરબાની કરીને બંને ડ્રોઇંગ અપલોડ કરો અથવા 'ટેસ્ટ માટે સેમ્પલ ડ્રોઇંગ લોડ કરો' બટન દબાવો.");
-            return;
-          }
-          img1Base64 = await fileToBase64(oldInput.files[0]);
-          mimeType1 = oldInput.files[0].type || "image/jpeg";
-          img2Base64 = await fileToBase64(newInput.files[0]);
-          mimeType2 = newInput.files[0].type || "image/jpeg";
-        }
+      if (!planInput.files[0]) {
+        alert("મહેરબાની કરીને Floor Plan (Upload 1) અપલોડ કરો.");
+        return;
       }
 
       const rateRows = document.querySelectorAll('#rateBody tr');
@@ -745,89 +869,58 @@
       document.getElementById('printableBill').classList.add('hidden');
 
       try {
-        let promptText = "";
-        if (mode === 'measure') {
-          promptText = `
-You are an expert Civil Estimation & Billing Engineer. 
-Analyze the provided blueprint/floor plan image and compare it with the on-site progress snapshot.
+        const planBase64 = await fileToBase64(planInput.files[0]);
+        let promptText = `
+You are an expert Civil Estimation & Billing Engineer at Aivanta Technologies. 
+Analyze the provided architectural blueprint / floor plan image and the on-site progress snapshot.
 Here is the contractor's BOQ Rate Card:
 ${JSON.stringify(rateCard, null, 2)}
 
 Instructions:
-1. Extract rooms, wall dimensions, and approximate floor/plaster areas.
-2. Determine completed work vs planned work.
-3. Return STRICTLY a JSON object matching this structure:
+1. Read the dimensions and calculate total planned quantities for items in the rate card (plaster, masonry, flooring, etc.).
+2. If a site progress photo is provided, calculate actual completed quantities based on visible progress. If only blueprint is provided, estimate work done as 100% or standard progressive milestone.
+3. Return STRICTLY a JSON object with this exact structure:
 {
+  "blueprintSummary": {
+    "totalSiteAreaSqFt": 1400,
+    "totalSiteAreaSqM": 130.06,
+    "detectedRooms": ["Living", "Master Bedroom", "Kitchen"],
+    "scaleAndDimensionsNote": "Extracted per standard IS 1200 measurement standards."
+  },
   "items": [
     {
+      "itemNo": 1,
       "description": "Item description matching rate card",
       "planned_qty": 450,
       "completed_qty": 350,
       "unit": "sq.ft",
       "rate": 28,
-      "progress_pct": 77.7
+      "progress_pct": 77.7,
+      "zoneReference": "Main Hall",
+      "verificationNote": "AI Verified visually."
     }
   ],
-  "site_notes": "Observations on dimensions read, masonry work done, rooms identified."
-}`;
-        } else {
-          promptText = `
-You are an expert Civil Engineering Quantity Surveyor.
-Compare Image 1 (Original Approved Plan) against Image 2 (Revised Plan with extensions/alterations).
-Identify all differences (e.g. newly added balcony, extended utility area, altered walls).
-Calculate the differential (extra) quantities for these additional items using this Rate Card:
-${JSON.stringify(rateCard, null, 2)}
-
-Return STRICTLY a JSON object matching this structure:
-{
-  "items": [
-    {
-      "description": "Extra / Additional Item Description",
-      "planned_qty": 60,
-      "completed_qty": 60,
-      "unit": "sq.ft",
-      "rate": 48,
-      "progress_pct": 100
-    }
-  ],
-  "site_notes": "Detailed engineering diff: Listed added dimensions, new balcony (6x10), utility extension, and quantity variance."
-}`;
-        }
+  "inspectionNotes": {
+    "completedZones": ["Ground floor masonry"],
+    "pendingZones": ["Upper flooring"],
+    "siteObservations": ["Good curing observed."]
+  }
+}
+`;
 
         let contentsParts = [
           { text: promptText },
-          { inline_data: { mime_type: mimeType1, data: img1Base64 } }
+          { inline_data: { mime_type: planInput.files[0].type || "image/jpeg", data: planBase64 } }
         ];
 
-        if (img2Base64) {
-          contentsParts.push({ inline_data: { mime_type: mimeType2, data: img2Base64 } });
+        if (siteInput.files[0]) {
+          const siteBase64 = await fileToBase64(siteInput.files[0]);
+          contentsParts.push({ 
+            inline_data: { mime_type: siteInput.files[0].type || "image/jpeg", data: siteBase64 } 
+          });
         }
 
-        // Direct call to Gemini 3.5 Flash Lite
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
-
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: contentsParts }],
-            generationConfig: {
-              responseMimeType: "application/json"
-            }
-          })
-        });
-
-        const data = await res.json();
-
-        if (data.error) {
-          throw new Error(`API Error (${data.error.code || ''}): ${data.error.message}`);
-        }
-
-        if (!data.candidates || !data.candidates[0] || !data.candidates[0].content) {
-          throw new Error("AI તરફથી કોઈ જવાબ મળ્યો નથી. API Key તપાસો.");
-        }
-
-        const rawText = data.candidates[0].content.parts[0].text;
+        const rawText = await callGeminiApi(apiKey, contentsParts, "You are a Senior Quantity Surveyor. Return strict JSON only.");
         const cleanJsonStr = rawText.replace(/```json|```/g, '').trim();
         const result = JSON.parse(cleanJsonStr);
 
@@ -856,20 +949,23 @@ Return STRICTLY a JSON object matching this structure:
       tbody.innerHTML = '';
 
       let subTotal = 0;
+      const itemsList = result.items || [];
 
-      result.items.forEach((it, idx) => {
-        const amt = (it.completed_qty || 0) * (it.rate || 0);
+      itemsList.forEach((it, idx) => {
+        const qty = it.completed_qty !== undefined ? it.completed_qty : it.planned_qty;
+        const rate = it.rate || 0;
+        const amt = qty * rate;
         subTotal += amt;
 
         const row = document.createElement('tr');
         row.innerHTML = `
           <td class="p-2 border border-slate-300 text-center">${idx + 1}</td>
           <td class="p-2 border border-slate-300 font-medium">${it.description}</td>
-          <td class="p-2 border border-slate-300 text-right">${it.planned_qty}</td>
-          <td class="p-2 border border-slate-300 text-right font-semibold text-indigo-700">${it.completed_qty}</td>
-          <td class="p-2 border border-slate-300 text-center">${it.unit}</td>
-          <td class="p-2 border border-slate-300 text-right">₹${it.rate}</td>
-          <td class="p-2 border border-slate-300 text-center">${it.progress_pct || Math.round((it.completed_qty/it.planned_qty)*100)}%</td>
+          <td class="p-2 border border-slate-300 text-right">${it.planned_qty || qty}</td>
+          <td class="p-2 border border-slate-300 text-right font-semibold text-indigo-700">${qty}</td>
+          <td class="p-2 border border-slate-300 text-center">${it.unit || 'sq.ft'}</td>
+          <td class="p-2 border border-slate-300 text-right">₹${rate}</td>
+          <td class="p-2 border border-slate-300 text-center">${it.progress_pct || 100}%</td>
           <td class="p-2 border border-slate-300 text-right font-bold">₹${amt.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
         `;
         tbody.appendChild(row);
@@ -890,11 +986,242 @@ Return STRICTLY a JSON object matching this structure:
       document.getElementById('valGst').innerText = `+₹${gstAmt.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
       document.getElementById('valNetTotal').innerText = `₹${netTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
 
-      document.getElementById('aiNotes').innerText = result.site_notes || "માપણી નકશાના ડાયમેન્શન પરથી ગણવામાં આવી છે.";
+      const notes = result.inspectionNotes ? (result.inspectionNotes.siteObservations || []).join(' | ') : (result.site_notes || "માપણી નકશાના ડાયમેન્શન પરથી ગણવામાં આવી છે.");
+      document.getElementById('aiNotes').innerText = notes;
 
       document.getElementById('printableBill').classList.remove('hidden');
       document.getElementById('printableBill').scrollIntoView({ behavior: 'smooth' });
     }
+
+
+    // RUN DRAWING COMPARISON (DIFFERENCE ENGINE)
+    async function runDrawingComparison() {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        alert("મહેરબાની કરીને તમારી Gemini API Key એન્ટર કરો.");
+        return;
+      }
+
+      const oldInput = document.getElementById('fileOldDrawing');
+      const newInput = document.getElementById('fileNewDrawing');
+
+      let oldBase64 = null;
+      let newBase64 = null;
+
+      if (window._demoOldDataUrl && (!oldInput.files[0] || !newInput.files[0])) {
+        oldBase64 = window._demoOldDataUrl.split(',')[1];
+        newBase64 = window._demoNewDataUrl.split(',')[1];
+      } else {
+        if (!oldInput.files[0] || !newInput.files[0]) {
+          alert("મહેરબાની કરીને બંને ડ્રોઇંગ અપલોડ કરો અથવા 'Load Demo Drawings' બટન દબાવો.");
+          return;
+        }
+        oldBase64 = await fileToBase64(oldInput.files[0]);
+        newBase64 = await fileToBase64(newInput.files[0]);
+      }
+
+      const rateRows = document.querySelectorAll('#rateBody tr');
+      const rateCard = [];
+      rateRows.forEach(row => {
+        const inputs = row.querySelectorAll('input');
+        if (inputs[0] && inputs[0].value.trim()) {
+          rateCard.push({
+            item: inputs[0].value.trim(),
+            unit: inputs[1].value.trim() || 'sq.ft',
+            rate: parseFloat(inputs[2].value) || 0
+          });
+        }
+      });
+
+      document.getElementById('comparisonLoader').classList.remove('hidden');
+      document.getElementById('comparisonResultCard').classList.add('hidden');
+
+      try {
+        const oldRev = document.getElementById('oldRevInput').value || 'Rev-01';
+        const newRev = document.getElementById('newRevInput').value || 'Rev-02';
+
+        const promptText = `
+You are a Senior Quantity Surveyor at Aivanta Technologies. 
+Compare PREVIOUS DRAWING (${oldRev}) with CURRENT REVISED DRAWING (${newRev}) against this Rate Card:
+${JSON.stringify(rateCard, null, 2)}
+
+Instructions:
+1. Identify all architectural additions or reductions between the two drawings.
+2. Return STRICTLY a JSON object with this exact structure:
+{
+  "items": [
+    {
+      "itemNo": 1,
+      "description": "Item description matching rate card",
+      "unit": "sq.ft",
+      "oldQty": 400,
+      "newQty": 550,
+      "quantityDiff": 150,
+      "rate": 28,
+      "additionalAmount": 4200,
+      "confidence": 95,
+      "measurementEvidence": "Added balcony extension in red hatch",
+      "reviewStatus": "Pending"
+    }
+  ],
+  "summary": "Detailed engineering comparison of drawing revision changes."
+}
+`;
+
+        const rawText = await callGeminiApi(apiKey, [
+          { text: promptText },
+          { inline_data: { mime_type: "image/jpeg", data: oldBase64 } },
+          { inline_data: { mime_type: "image/jpeg", data: newBase64 } }
+        ], "Return strict JSON only.");
+
+        const cleanJsonStr = rawText.replace(/```json|```/g, '').trim();
+        const compResult = JSON.parse(cleanJsonStr);
+
+        if (projects[currentProjectId]) {
+          projects[currentProjectId].comparisonResult = compResult;
+          saveToStorage();
+        }
+
+        renderComparisonResult(compResult);
+
+      } catch (err) {
+        alert("સરખામણીમાં એરર આવી: " + err.message);
+      } finally {
+        document.getElementById('comparisonLoader').classList.add('hidden');
+      }
+    }
+
+    function renderComparisonResult(compResult) {
+      const tbody = document.getElementById('comparisonTableBody');
+      tbody.innerHTML = '';
+
+      compResult.items.forEach((it, idx) => {
+        const oldQty = Number(it.oldQty) || 0;
+        const newQty = Number(it.newQty) || 0;
+        const rate = Number(it.rate) || 0;
+        const diff = newQty - oldQty;
+        const amt = diff * rate;
+
+        const diffColor = diff >= 0 ? 'text-emerald-700 font-semibold' : 'text-red-700 font-semibold';
+        const sign = diff > 0 ? '+' : '';
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td class="p-2 border text-center">${idx + 1}</td>
+          <td class="p-2 border font-medium">${it.description}
+            <div class="text-[10px] text-slate-500">${it.measurementEvidence || ''}</div>
+          </td>
+          <td class="p-2 border text-center">${it.unit}</td>
+          <td class="p-2 border text-right font-mono">${oldQty}</td>
+          <td class="p-2 border text-right">
+            <input type="number" id="newQty_${idx}" value="${newQty}" oninput="onCurrentQtyChange(${idx})" 
+              class="w-24 text-right px-2 py-1 border border-slate-300 rounded-md font-mono text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+          </td>
+          <td class="p-2 border text-right font-mono ${diffColor}" id="diff_${idx}">${sign}${diff}</td>
+          <td class="p-2 border text-right">
+            <input type="number" id="rate_${idx}" value="${rate}" oninput="onCurrentQtyChange(${idx})" 
+              class="w-24 text-right px-2 py-1 border border-slate-300 rounded-md font-mono text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+          </td>
+          <td class="p-2 border text-right font-mono font-bold text-indigo-700" id="amt_${idx}">₹${Math.abs(amt).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+          <td class="p-2 border text-center">
+            <select onchange="updateItemStatus(${idx}, this.value)" class="text-xs font-semibold px-2 py-1 rounded border ${it.status === 'Approved' || it.reviewStatus === 'Approved' ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : it.status === 'Rejected' || it.reviewStatus === 'Rejected' ? 'bg-red-50 text-red-700 border-red-300' : 'bg-amber-50 text-amber-700 border-amber-300'}">
+              <option value="Pending" ${(!it.status || it.status === 'Pending' || it.reviewStatus === 'Pending') ? 'selected' : ''}>Pending</option>
+              <option value="Approved" ${(it.status === 'Approved' || it.reviewStatus === 'Approved') ? 'selected' : ''}>Approve</option>
+              <option value="Rejected" ${(it.status === 'Rejected' || it.reviewStatus === 'Rejected') ? 'selected' : ''}>Reject</option>
+            </select>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      document.getElementById('comparisonSummaryText').innerText = compResult.summary || "બંને ડ્રોઇંગ વચ્ચે ફેરફારો સફળતાપૂર્વક સરખાવવામાં આવ્યા છે.";
+      document.getElementById('comparisonResultCard').classList.remove('hidden');
+      document.getElementById('comparisonResultCard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function onCurrentQtyChange(idx) {
+      const p = projects[currentProjectId];
+      if (!p || !p.comparisonResult || !p.comparisonResult.items[idx]) return;
+
+      const newQtyInput = document.getElementById(`newQty_${idx}`);
+      const rateInput = document.getElementById(`rate_${idx}`);
+      const diffCell = document.getElementById(`diff_${idx}`);
+      const amtCell = document.getElementById(`amt_${idx}`);
+
+      const newQty = parseFloat(newQtyInput.value) || 0;
+      const rate = parseFloat(rateInput.value) || 0;
+      const oldQty = Number(p.comparisonResult.items[idx].oldQty) || 0;
+
+      const diff = newQty - oldQty;
+      const amt = diff * rate;
+
+      // Update in memory object
+      p.comparisonResult.items[idx].newQty = newQty;
+      p.comparisonResult.items[idx].rate = rate;
+      p.comparisonResult.items[idx].quantityDiff = diff;
+      p.comparisonResult.items[idx].additionalAmount = amt;
+      saveToStorage();
+
+      // Update DOM UI in real-time
+      const sign = diff > 0 ? '+' : '';
+      diffCell.innerText = `${sign}${diff}`;
+      diffCell.className = `p-2 border text-right font-mono ${diff >= 0 ? 'text-emerald-700 font-semibold' : 'text-red-700 font-semibold'}`;
+
+      amtCell.innerText = `₹${Math.abs(amt).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    }
+
+    function updateItemStatus(idx, newStatus) {
+      const p = projects[currentProjectId];
+      if (p && p.comparisonResult && p.comparisonResult.items[idx]) {
+        p.comparisonResult.items[idx].status = newStatus;
+        p.comparisonResult.items[idx].reviewStatus = newStatus;
+        saveToStorage();
+      }
+    }
+
+    function approveAllComparisonItems() {
+      const p = projects[currentProjectId];
+      if (p && p.comparisonResult) {
+        p.comparisonResult.items.forEach(it => {
+          it.status = 'Approved';
+          it.reviewStatus = 'Approved';
+        });
+        saveToStorage();
+        renderComparisonResult(p.comparisonResult);
+        alert("બધા જ આઇટમ મંજૂર (Approved) કરવામાં આવ્યા છે.");
+      }
+    }
+
+    function generateAdditionalBill() {
+      const p = projects[currentProjectId];
+      if (!p || !p.comparisonResult) return;
+
+      const approvedItems = p.comparisonResult.items.filter(it => it.status === 'Approved' || it.reviewStatus === 'Approved');
+      if (approvedItems.length === 0) {
+        alert("કોઈપણ આઇટમ મંજૂર (Approved) કરેલ નથી. કૃપા કરીને પહેલા આઇટમ મંજૂર કરો.");
+        return;
+      }
+
+      const convertedItems = approvedItems.map(it => ({
+        description: it.description + " (Additional Work Diff)",
+        planned_qty: it.newQty,
+        completed_qty: it.quantityDiff,
+        unit: it.unit,
+        rate: it.rate,
+        progress_pct: 100
+      }));
+
+      p.lastResult = {
+        items: convertedItems,
+        site_notes: "Additional Work RA Bill generated based on Approved Drawing Comparison: " + p.comparisonResult.summary
+      };
+      saveToStorage();
+
+      switchTab('measurement');
+      loadProjectData(currentProjectId);
+      alert("વધારાના કામનું બિલ सफलतापूर्वक તૈયાર થઈ ગયું છે!");
+    }
+
 
     // App Init
     if (!projects[currentProjectId]) currentProjectId = Object.keys(projects)[0];
