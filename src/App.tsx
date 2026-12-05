@@ -151,6 +151,16 @@ export default function App() {
         }),
       });
 
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        if (response.status === 404 || response.status === 405) {
+          throw new Error(
+            'The /api/analyze backend endpoint is not available on this host. GitHub Pages only serves static files—please deploy or open this app on AI Studio / Cloud Run (Node.js) to run AI measurements.'
+          );
+        }
+        throw new Error(`Unexpected server response (HTTP ${response.status}). Please retry.`);
+      }
+
       const payload = (await response.json()) as { report?: BillingReport; error?: string };
 
       if (!response.ok || !payload.report) {

@@ -10,9 +10,11 @@ import {
 } from 'lucide-react';
 import type { ProjectInfo, UploadedImage } from '../types';
 import { ImageUploadZone } from './ImageUploadZone';
+import sampleBlueprintUrl from '../assets/images/sample_floor_plan_1796452194839.jpg';
+import sampleSitePhotoUrl from '../assets/images/sample_site_progress_1796452196457.jpg';
 
-const SAMPLE_BLUEPRINT_PATH = '/src/assets/images/sample_floor_plan_1796452194839.jpg';
-const SAMPLE_SITE_PHOTO_PATH = '/src/assets/images/sample_site_progress_1796452196457.jpg';
+const SAMPLE_BLUEPRINT_PATH = sampleBlueprintUrl;
+const SAMPLE_SITE_PHOTO_PATH = sampleSitePhotoUrl;
 
 interface SiteSetupViewProps {
   projectInfo: ProjectInfo;
