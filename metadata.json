@@ -1,0 +1,8 @@
+{
+  "name": "SiteMeasure",
+  "description": "AI-powered construction site progress measurement, BOQ rate card management, and automated Indian civil RA billing generator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
