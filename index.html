@@ -503,10 +503,10 @@
       const rateCard = [];
       rateRows.forEach(row => {
         const inputs = row.querySelectorAll('input');
-        if (inputs[0].value.trim()) {
+        if (inputs[0] && inputs[0].value.trim()) {
           rateCard.push({
             item: inputs[0].value.trim(),
-            unit: inputs[1].value.trim(),
+            unit: inputs[1].value.trim() || 'sq.ft',
             rate: parseFloat(inputs[2].value) || 0
           });
         }
@@ -517,17 +517,17 @@
 
       try {
         const planBase64 = await fileToBase64(planInput.files[0]);
-        let promptParts = [
-          {
-            text: `You are an expert Civil Estimation & Billing Engineer. 
-Analyze the provided blueprint/floor plan image and compare it with the site condition.
+        
+        let promptText = `
+You are an expert Civil Estimation & Billing Engineer. 
+Analyze the provided architectural blueprint / floor plan image and the on-site progress snapshot.
 Here is the contractor's BOQ Rate Card:
 ${JSON.stringify(rateCard, null, 2)}
 
 Instructions:
-1. Extract rooms, wall dimensions, and approximate floor/plaster areas.
-2. If a site progress photo is provided, determine completed work vs planned work. If only blueprint is given, estimate typical completed work or treat as measured planned quantities.
-3. Return STRICTLY a JSON object with this structure:
+1. Read the dimensions and calculate total planned quantities for items in the rate card (plaster, masonry, flooring, etc.).
+2. If a site progress photo is provided, calculate actual completed quantities based on visible progress. If only blueprint is provided, estimate work done as 100% or standard progressive milestone.
+3. Return STRICTLY a JSON object with this exact structure:
 {
   "items": [
     {
@@ -540,23 +540,48 @@ Instructions:
     }
   ],
   "site_notes": "Observations on dimensions read, masonry work done, rooms identified."
-}`
-          },
-          { inline_data: { mime_type: planInput.files[0].type, data: planBase64 } }
+}
+`;
+
+        let contentsParts = [
+          { text: promptText },
+          { inline_data: { mime_type: planInput.files[0].type || "image/jpeg", data: planBase64 } }
         ];
 
         if (siteInput.files[0]) {
           const siteBase64 = await fileToBase64(siteInput.files[0]);
-          promptParts.push({ inline_data: { mime_type: siteInput.files[0].type, data: siteBase64 } });
+          contentsParts.push({ 
+            inline_data: { mime_type: siteInput.files[0].type || "image/jpeg", data: siteBase64 } 
+          });
         }
 
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+        const res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: promptParts }] })
+          body: JSON.stringify({
+            contents: [{ parts: contentsParts }],
+            generationConfig: {
+              responseMimeType: "application/json"
+            }
+          })
         });
 
         const data = await res.json();
+
+        // Specific Error Check
+        if (data.error) {
+          throw new Error(`API Error (${data.error.code || ''}): ${data.error.message}`);
+        }
+
+        if (!data.candidates || !data.candidates[0] || !data.candidates[0].content) {
+          if (data.promptFeedback && data.promptFeedback.blockReason) {
+            throw new Error("ઈમેજ સેફ્ટી ફિલ્ટર દ્વારા બ્લોક થઈ: " + data.promptFeedback.blockReason);
+          }
+          throw new Error("AI તરફથી કોઈ જવાબ મળ્યો નથી. કૃપા કરીને API Key અને ઈમેજ તપાસો.");
+        }
+
         const rawText = data.candidates[0].content.parts[0].text;
         const cleanJsonStr = rawText.replace(/```json|```/g, '').trim();
         const result = JSON.parse(cleanJsonStr);
