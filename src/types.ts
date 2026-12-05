@@ -75,4 +75,56 @@ export interface BillingReport {
   sitePhotoPreviewUrl?: string;
 }
 
-export type ActiveTab = 'setup' | 'rates' | 'report' | 'history';
+export type ReviewStatus = 'Pending' | 'Approved' | 'Rejected';
+
+export interface DrawingComparisonItem {
+  itemNo: number;
+  description: string;
+  unit: string;
+  oldQty: number;
+  newQty: number;
+  quantityDiff: number; // newQty - oldQty
+  rate: number;
+  additionalAmount: number; // if diff > 0
+  reducedAmount: number; // if diff < 0 (absolute or negative)
+  confidence: number; // 0 - 100%
+  measurementEvidence: string;
+  reviewStatus: ReviewStatus;
+}
+
+export interface DrawingComparisonReport {
+  id: string;
+  generatedAt: string;
+  oldRevision: string;
+  newRevision: string;
+  oldDate: string;
+  newDate: string;
+  items: DrawingComparisonItem[];
+  summary: string;
+  scaleCalibrationNote: string;
+  billingMode: 'difference' | 'revised';
+}
+
+export interface ReconciliationItem {
+  itemNo: number;
+  description: string;
+  unit: string;
+  previouslyBilledQty: number;
+  currentApprovedQty: number;
+  newlyApprovedDiff: number;
+  rate: number;
+  alreadyBilledAmount: number;
+  netDifferenceAmount: number;
+  remainingBillableAmount: number;
+}
+
+export interface ReconciliationReport {
+  id: string;
+  generatedAt: string;
+  totalPreviouslyBilledAmount: number;
+  totalCurrentGrossAmount: number;
+  netPayableAfterReconciliation: number;
+  items: ReconciliationItem[];
+}
+
+export type ActiveTab = 'setup' | 'rates' | 'report' | 'comparison' | 'reconciliation' | 'history';

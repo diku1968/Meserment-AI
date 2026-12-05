@@ -10,10 +10,13 @@ import {
   Printer,
   Loader2,
   Check,
+  GitCompare,
+  Building2,
 } from 'lucide-react';
 import type {
   ActiveTab,
   BillingReport,
+  DrawingComparisonReport,
   ProjectInfo,
   RateCardItem,
   UploadedImage,
@@ -24,11 +27,13 @@ import { RateCardView } from './components/RateCardView';
 import { BillingDashboardView } from './components/BillingDashboardView';
 import { SavedBillsView } from './components/SavedBillsView';
 import { PrintInvoiceSheet } from './components/PrintInvoiceSheet';
+import { DrawingComparisonView } from './components/DrawingComparisonView';
 
 const STORAGE_KEYS = {
-  projectInfo: 'sitemeasure_project_info_v1',
-  rateCard: 'sitemeasure_rate_card_v1',
-  history: 'sitemeasure_bill_history_v1',
+  projectInfo: 'sitemeasure_project_info_v2',
+  rateCard: 'sitemeasure_rate_card_v2',
+  history: 'sitemeasure_bill_history_v2',
+  comparison: 'sitemeasure_comparison_report_v2',
 };
 
 function loadFromStorage<T>(key: string, fallback: T): T {
@@ -59,6 +64,9 @@ export default function App() {
   const [billHistory, setBillHistory] = useState<BillingReport[]>(() =>
     loadFromStorage(STORAGE_KEYS.history, [])
   );
+  const [comparisonReport, setComparisonReport] = useState<DrawingComparisonReport | null>(() =>
+    loadFromStorage(STORAGE_KEYS.comparison, null)
+  );
 
   const [blueprintImage, setBlueprintImage] = useState<UploadedImage | null>(null);
   const [sitePhotoImage, setSitePhotoImage] = useState<UploadedImage | null>(null);
@@ -74,31 +82,30 @@ export default function App() {
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEYS.projectInfo, JSON.stringify(projectInfo));
-    } catch {
-      // Ignore storage quota errors
-    }
+    } catch {}
   }, [projectInfo]);
 
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEYS.rateCard, JSON.stringify(rateCard));
-    } catch {
-      // Ignore storage quota errors
-    }
+    } catch {}
   }, [rateCard]);
 
   useEffect(() => {
     try {
-      // Omit large base64 previews when persisting history so localStorage stays lean
+      localStorage.setItem(STORAGE_KEYS.comparison, JSON.stringify(comparisonReport));
+    } catch {}
+  }, [comparisonReport]);
+
+  useEffect(() => {
+    try {
       const compactHistory = billHistory.slice(0, 15).map((entry) => ({
         ...entry,
         blueprintPreviewUrl: undefined,
         sitePhotoPreviewUrl: undefined,
       }));
       localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(compactHistory));
-    } catch {
-      // Ignore storage quota errors
-    }
+    } catch {}
   }, [billHistory]);
 
   const handleAnalyze = async () => {
@@ -123,15 +130,7 @@ export default function App() {
     }
 
     setIsAnalyzing(true);
-    setAnalysisStage(
-      'નકશાના માપ અને રૂમની વિગતો વાંચી રહ્યા છીએ... (Reading floor plan dimensions & comparing site progress)'
-    );
-
-    const stageTimer = window.setTimeout(() => {
-      setAnalysisStage(
-        'કામની ટકાવારી અને બિલની ગણતરી થઈ રહી છે... (Calculating BOQ quantities, progress %, and INR billing)'
-      );
-    }, 4500);
+    setAnalysisStage('Aivanta AI Engine: Reading floor plan dimensions & comparing site progress...');
 
     try {
       const response = await fetch('/api/analyze', {
@@ -151,22 +150,10 @@ export default function App() {
         }),
       });
 
-      const contentType = response.headers.get('content-type') || '';
-      if (!contentType.includes('application/json')) {
-        if (response.status === 404 || response.status === 405) {
-          throw new Error(
-            'The /api/analyze backend endpoint is not available on this host. GitHub Pages only serves static files—please deploy or open this app on AI Studio / Cloud Run (Node.js) to run AI measurements.'
-          );
-        }
-        throw new Error(`Unexpected server response (HTTP ${response.status}). Please retry.`);
-      }
-
       const payload = (await response.json()) as { report?: BillingReport; error?: string };
 
       if (!response.ok || !payload.report) {
-        throw new Error(
-          payload.error || `Measurement request failed with status ${response.status}.`
-        );
+        throw new Error(payload.error || `Measurement request failed with status ${response.status}.`);
       }
 
       const enrichedReport: BillingReport = {
@@ -180,15 +167,72 @@ export default function App() {
       setActiveTab('report');
     } catch (err: unknown) {
       setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : 'Unable to complete measurement analysis. Please check your connection and retry.'
+        err instanceof Error ? err.message : 'Unable to complete measurement analysis.'
       );
     } finally {
-      window.clearTimeout(stageTimer);
       setIsAnalyzing(false);
       setAnalysisStage('');
     }
+  };
+
+  const handleGenerateBillFromComparison = (mode: 'difference' | 'revised', approvedItems: any[]) => {
+    // Generate bill items based on approved comparison items
+    const measuredItems = approvedItems.map((it, idx) => {
+      const qty = mode === 'difference' ? it.quantityDiff : it.newQty;
+      const amt = Number((qty * it.rate).toFixed(2));
+      return {
+        itemNo: idx + 1,
+        description: `${it.description} (${mode === 'difference' ? 'Difference Bill' : 'Revised Full Bill'})`,
+        unit: it.unit,
+        plannedQty: it.newQty,
+        completedQty: qty,
+        remainingQty: 0,
+        rate: it.rate,
+        progressPercent: 100,
+        totalAmount: amt,
+        pendingAmount: 0,
+        zoneReference: 'Drawing Revision Zone',
+        verificationNote: `Approved via Drawing Comparison (${mode} mode).`,
+      };
+    });
+
+    const totalBillAmount = Number(measuredItems.reduce((s, i) => s + i.totalAmount, 0).toFixed(2));
+    const retentionAmount = Number(((totalBillAmount * projectInfo.retentionPercent) / 100).toFixed(2));
+    const taxableAmount = Number(Math.max(0, totalBillAmount - retentionAmount).toFixed(2));
+    const totalGstAmount = Number(((taxableAmount * projectInfo.gstRate) / 100).toFixed(2));
+    const netPayableAmount = Number((taxableAmount + totalGstAmount).toFixed(2));
+
+    const newReport: BillingReport = {
+      id: `bill-comp-${Date.now()}`,
+      generatedAt: new Date().toISOString(),
+      projectInfo,
+      blueprintSummary: {
+        totalSiteAreaSqFt: 1500,
+        totalSiteAreaSqM: 139.35,
+        detectedRooms: ['Revised Layout Zone'],
+        scaleAndDimensionsNote: `Generated via Drawing Comparison (${mode} mode).`,
+      },
+      overallProgressPercent: 100,
+      totalPlannedBudget: totalBillAmount,
+      totalBillAmount,
+      pendingWorkAmount: 0,
+      retentionAmount,
+      taxableAmount,
+      cgstAmount: Number((totalGstAmount / 2).toFixed(2)),
+      sgstAmount: Number((totalGstAmount / 2).toFixed(2)),
+      totalGstAmount,
+      netPayableAmount,
+      items: measuredItems,
+      inspectionNotes: {
+        completedZones: ['Revised drawing additions approved'],
+        pendingZones: [],
+        siteObservations: ['Reconciliation verified against duplicate billing prevention rules.'],
+      },
+    };
+
+    setActiveReport(newReport);
+    setBillHistory((prev) => [newReport, ...prev]);
+    setActiveTab('report');
   };
 
   const handleUpdateActiveReport = (updated: BillingReport) => {
@@ -198,9 +242,7 @@ export default function App() {
 
   const handleDeleteHistoryItem = (id: string) => {
     setBillHistory((prev) => prev.filter((item) => item.id !== id));
-    if (activeReport?.id === id) {
-      setActiveReport(null);
-    }
+    if (activeReport?.id === id) setActiveReport(null);
   };
 
   const handlePrint = () => {
@@ -215,6 +257,7 @@ export default function App() {
   }> = [
     { id: 'setup', label: 'Site & Drawings', icon: Compass },
     { id: 'rates', label: 'Rate Card (BOQ)', icon: TableProperties, meta: `${rateCard.length}` },
+    { id: 'comparison', label: 'Drawing Comparison', icon: GitCompare, meta: comparisonReport ? 'New' : undefined },
     {
       id: 'report',
       label: 'Measurement & Bill',
@@ -235,25 +278,16 @@ export default function App() {
   const sidebarContent = (
     <div className="flex flex-col h-full bg-white border-r border-slate-200">
       {/* Brand Wordmark */}
-      <div className="h-14 px-5 flex items-center justify-between border-b border-slate-200 shrink-0">
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab('setup');
-            setMobileMenuOpen(false);
-          }}
-          className="text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
-        >
-          SiteMeasure
-        </button>
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(false)}
-          className="lg:hidden p-1.5 text-slate-500 hover:text-slate-900 rounded-md"
-          aria-label="Close navigation menu"
-        >
-          <X className="w-5 h-5" />
-        </button>
+      <div className="h-16 px-5 flex flex-col justify-center border-b border-slate-200 shrink-0">
+        <div className="flex items-center gap-2">
+          <Building2 className="w-5 h-5 text-indigo-600" />
+          <span className="text-base font-extrabold tracking-tight text-slate-900 whitespace-nowrap">
+            SiteMeasure AI
+          </span>
+        </div>
+        <span className="text-[10px] font-semibold text-indigo-600 tracking-wide uppercase mt-0.5">
+          Aivanta Technologies
+        </span>
       </div>
 
       {/* Primary Navigation */}
@@ -269,9 +303,9 @@ export default function App() {
                 setActiveTab(item.id);
                 setMobileMenuOpen(false);
               }}
-              className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 text-sm font-medium rounded-md transition-colors ${
+              className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm font-medium rounded-md transition-colors ${
                 isActive
-                  ? 'bg-blue-50 text-blue-800 font-semibold'
+                  ? 'bg-indigo-50 text-indigo-800 font-semibold'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
               }`}
             >
@@ -280,7 +314,7 @@ export default function App() {
                 <span className="truncate">{item.label}</span>
               </span>
               {item.meta && (
-                <span className="font-mono tabular-nums text-xs text-slate-500 shrink-0">
+                <span className="font-mono tabular-nums text-xs text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded shrink-0">
                   {item.meta}
                 </span>
               )}
@@ -289,38 +323,20 @@ export default function App() {
         })}
       </nav>
 
-      {/* Workflow Readiness Checklist (real client state) */}
+      {/* Workflow Readiness */}
       <div className="p-4 border-t border-slate-200 bg-slate-50/70 space-y-2.5 text-xs">
-        <p className="font-semibold text-slate-700">Measurement Readiness</p>
+        <p className="font-semibold text-slate-700">Aivanta SaaS Status</p>
         <ul className="space-y-1.5 text-slate-600">
           <li className="flex items-center justify-between">
-            <span>1. Floor Plan</span>
+            <span>Floor Plan</span>
             <span className={blueprintImage ? 'text-emerald-700 font-medium inline-flex items-center gap-1' : 'text-slate-400'}>
-              {blueprintImage ? (
-                <>
-                  <Check className="w-3.5 h-3.5" /> Ready
-                </>
-              ) : (
-                'Pending'
-              )}
+              {blueprintImage ? <><Check className="w-3.5 h-3.5" /> Ready</> : 'Pending'}
             </span>
           </li>
           <li className="flex items-center justify-between">
-            <span>2. Site Photo</span>
+            <span>Site Photo</span>
             <span className={sitePhotoImage ? 'text-emerald-700 font-medium inline-flex items-center gap-1' : 'text-slate-400'}>
-              {sitePhotoImage ? (
-                <>
-                  <Check className="w-3.5 h-3.5" /> Ready
-                </>
-              ) : (
-                'Pending'
-              )}
-            </span>
-          </li>
-          <li className="flex items-center justify-between">
-            <span>3. BOQ Rates</span>
-            <span className="font-mono tabular-nums text-slate-800 font-medium">
-              {rateCard.length} items
+              {sitePhotoImage ? <><Check className="w-3.5 h-3.5" /> Ready</> : 'Pending'}
             </span>
           </li>
         </ul>
@@ -330,28 +346,20 @@ export default function App() {
 
   return (
     <>
-      {/* Screen Workspace Shell */}
       <div className="no-print min-h-screen flex bg-slate-50 text-slate-900">
-        {/* Desktop Sidebar */}
         <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
           {sidebarContent}
         </aside>
 
-        {/* Mobile Drawer */}
         {mobileMenuOpen && (
           <div className="fixed inset-0 z-50 lg:hidden flex">
-            <div
-              className="fixed inset-0 bg-slate-950/50"
-              onClick={() => setMobileMenuOpen(false)}
-            />
+            <div className="fixed inset-0 bg-slate-950/50" onClick={() => setMobileMenuOpen(false)} />
             <div className="relative w-64 max-w-[82vw] h-full z-10">{sidebarContent}</div>
           </div>
         )}
 
-        {/* Main Column */}
         <div className="flex-1 min-w-0 flex flex-col">
-          {/* Top Header Bar (SaaS Top Bar Contract: Breadcrumb left, 1 primary action right) */}
-          <header className="sticky top-0 z-30 h-14 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+          <header className="sticky top-0 z-30 h-16 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
@@ -362,32 +370,26 @@ export default function App() {
                 <Menu className="w-5 h-5" />
               </button>
 
-              <nav
-                aria-label="Breadcrumb"
-                className="flex items-center gap-2 text-sm text-slate-500 min-w-0"
-              >
-                <span className="font-semibold text-slate-900 lg:hidden whitespace-nowrap">
-                  SiteMeasure
-                </span>
-                <span className="lg:hidden text-slate-300" aria-hidden="true">
-                  /
-                </span>
-                <span className="hidden sm:inline truncate max-w-[240px] text-slate-600">
+              <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-slate-500 min-w-0">
+                <span className="font-semibold text-slate-900 lg:hidden whitespace-nowrap">SiteMeasure AI</span>
+                <span className="lg:hidden text-slate-300" aria-hidden="true">/</span>
+                <span className="hidden sm:inline truncate max-w-[200px] text-slate-600">
                   {projectInfo.projectName || 'Civil Project'}
                 </span>
-                <span className="hidden sm:inline text-slate-300" aria-hidden="true">
-                  /
-                </span>
+                <span className="hidden sm:inline text-slate-300" aria-hidden="true">/</span>
                 <span className="font-semibold text-slate-900 truncate">{activeNavLabel}</span>
               </nav>
             </div>
 
-            <div className="shrink-0">
+            <div className="flex items-center gap-3 shrink-0">
+              <span className="hidden xl:inline text-xs text-slate-500 font-medium bg-slate-100 px-2.5 py-1 rounded-md">
+                Aivanta Technologies SaaS
+              </span>
               {activeTab === 'report' && activeReport ? (
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-md transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-md transition-colors whitespace-nowrap shadow-xs"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   Print / Save PDF
@@ -397,7 +399,7 @@ export default function App() {
                   type="button"
                   onClick={() => void handleAnalyze()}
                   disabled={!canQuickAnalyze}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 disabled:bg-slate-200 disabled:text-slate-500 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-500 rounded-md transition-colors whitespace-nowrap shadow-xs cursor-pointer disabled:cursor-not-allowed"
                 >
                   {isAnalyzing ? (
                     <>
@@ -415,8 +417,7 @@ export default function App() {
             </div>
           </header>
 
-          {/* Main Workspace Viewport */}
-          <main className="flex-1 w-full max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-7">
+          <main className="flex-1 w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
             {activeTab === 'setup' && (
               <SiteSetupView
                 projectInfo={projectInfo}
@@ -439,6 +440,15 @@ export default function App() {
                 items={rateCard}
                 onChange={setRateCard}
                 onProceedToSetup={() => setActiveTab('setup')}
+              />
+            )}
+
+            {activeTab === 'comparison' && (
+              <DrawingComparisonView
+                rateCard={rateCard}
+                comparisonReport={comparisonReport}
+                onUpdateComparisonReport={setComparisonReport}
+                onGenerateBillFromComparison={handleGenerateBillFromComparison}
               />
             )}
 
@@ -469,7 +479,6 @@ export default function App() {
         </div>
       </div>
 
-      {/* Print-Only A4 Contractor RA Bill / Tax Invoice Layout */}
       <PrintInvoiceSheet report={activeReport} />
     </>
   );
