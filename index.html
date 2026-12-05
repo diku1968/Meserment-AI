@@ -29,12 +29,19 @@
       </div>
     </div>
     
-    <div class="flex items-center space-x-3">
+    <div class="flex items-center space-x-2">
       <input type="password" id="geminiApiKey" placeholder="Enter Gemini API Key" 
-        class="text-sm px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 w-52">
+        class="text-sm px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 w-44">
       <button onclick="saveApiKey()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-md font-medium border border-slate-300">
         Save Key
       </button>
+      
+      <!-- API Key Help Trigger -->
+      <button onclick="toggleHelpModal(true)" class="text-xs text-indigo-600 hover:text-indigo-800 flex items-center gap-1 font-semibold px-2 py-1 bg-indigo-50 rounded border border-indigo-200" title="API Key મેળવવાની માહિતી">
+        <i data-lucide="help-circle" class="w-4 h-4 text-indigo-600"></i>
+        <span>કી ક્યાંથી મળશે?</span>
+      </button>
+
       <button onclick="runAiMeasurement()" id="btnAnalyze" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-md shadow flex items-center space-x-2">
         <i data-lucide="play" class="w-4 h-4"></i>
         <span>Analyze & Generate Bill</span>
@@ -270,6 +277,44 @@
 
   </main>
 
+  <!-- API Key Help Modal -->
+  <div id="helpModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="key-round" class="w-5 h-5 text-indigo-600"></i>
+          Gemini API Key કેવી રીતે મેળવવી? (Free)
+        </h3>
+        <button onclick="toggleHelpModal(false)" class="text-slate-400 hover:text-slate-600 font-bold text-2xl leading-none">×</button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
+        <p class="font-medium text-slate-800">નકશો અને સાઇટ ફોટાની આપમેળે માપણી કરવા માટે Google Gemini ની ફ્રી API કી જરૂરી છે:</p>
+        <ol class="list-decimal pl-5 space-y-2 font-medium text-slate-700">
+          <li>નીચે આપેલા વાદળી બટન પર ક્લિક કરીને <span class="text-indigo-600 font-semibold">Google AI Studio</span> ખોલો.</li>
+          <li>તમારા સામાન્ય Google / Gmail એકાઉન્ટ વડે સાઇન-ઇન કરો.</li>
+          <li>સ્ક્રીન પર દેખાતા વાદળી <b>"Create API key"</b> બટન પર ક્લિક કરો.</li>
+          <li><b>"Create API key in new project"</b> પસંદ કરો.</li>
+          <li>જનરેટ થયેલી કી કૉપી કરી આ એપમાં API Key ના ખાનામાં પેસ્ટ કરો અને <b>"Save Key"</b> દબાવો.</li>
+        </ol>
+        <div class="text-emerald-700 font-semibold bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 flex items-start gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+          <span>આ API કી Google તરફથી તદ્દન મફત (Free Tier) મળે છે અને તેનો કોઈ ચાર્જ લાગતો નથી.</span>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <a href="https://aistudio.google.com/app/apikey" target="_blank" 
+           class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-center text-xs font-semibold py-2.5 rounded-lg shadow transition">
+          Open Google AI Studio ↗
+        </a>
+        <button onclick="toggleHelpModal(false)" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg border transition">
+          બંધ કરો
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     lucide.createIcons();
 
@@ -314,6 +359,15 @@
       }
     }
 
+    function toggleHelpModal(show) {
+      const modal = document.getElementById('helpModal');
+      if (show) {
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
     function saveToStorage() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
       localStorage.setItem('SITEMEASURE_ACTIVE_ID', currentProjectId);
@@ -341,8 +395,8 @@
       document.getElementById('agencyName').value = p.agencyName || '';
       document.getElementById('billNo').value = p.billNo || '';
       document.getElementById('billDate').value = p.billDate || new Date().toISOString().split('T')[0];
-      document.getElementById('retentionPct').value = p.retentionPct || 5;
-      document.getElementById('gstRate').value = p.gstRate || 18;
+      document.getElementById('retentionPct').value = p.retentionPct ?? 5;
+      document.getElementById('gstRate').value = p.gstRate ?? 18;
 
       // Reset Images
       document.getElementById('filePlan').value = '';
@@ -420,7 +474,7 @@
       p.rates = [];
       rateRows.forEach(row => {
         const inputs = row.querySelectorAll('input');
-        if (inputs[0].value.trim()) {
+        if (inputs[0] && inputs[0].value.trim()) {
           p.rates.push({
             item: inputs[0].value.trim(),
             unit: inputs[1].value.trim(),
@@ -486,7 +540,7 @@
     async function runAiMeasurement() {
       const apiKey = document.getElementById('geminiApiKey').value.trim();
       if (!apiKey) {
-        alert("મહેરબાની કરીને તમારી Gemini API Key એન્ટર કરો.");
+        alert("મહેરબાની કરીને તમારી Gemini API Key એન્ટર કરો. ('કી ક્યાંથી મળશે?' બટન પર ક્લિક કરો)");
         return;
       }
 
@@ -570,7 +624,7 @@ Instructions:
 
         const data = await res.json();
 
-        // Specific Error Check
+        // Check if API returned an error
         if (data.error) {
           throw new Error(`API Error (${data.error.code || ''}): ${data.error.message}`);
         }
