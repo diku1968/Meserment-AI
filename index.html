@@ -1,29 +1,462 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SiteMeasure — Construction Progress Measurement &amp; Automated Billing</title>
-    <meta
-      name="description"
-      content="AI-powered construction site progress measurement, BOQ rate card management, and automated Indian civil RA billing generator."
-    />
-    <meta property="og:title" content="SiteMeasure — Construction Progress Measurement &amp; Automated Billing" />
-    <meta
-      property="og:description"
-      content="AI-powered construction site progress measurement, BOQ rate card management, and automated Indian civil RA billing generator."
-    />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SiteMeasure AI - સાઇટ માપણી & RA બિલિંગ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #printableBill, #printableBill * { visibility: visible; }
+      #printableBill { position: absolute; left: 0; top: 0; width: 100%; border: none !important; box-shadow: none !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 px-6 py-4 flex items-center justify-between no-print">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-md">
+        SM
+      </div>
+      <div>
+        <h1 class="text-xl font-bold tracking-tight text-slate-900">SiteMeasure AI</h1>
+        <p class="text-xs text-slate-500">Autonomous Construction Measurement & Billing</p>
+      </div>
+    </div>
+    
+    <div class="flex items-center space-x-3">
+      <input type="password" id="geminiApiKey" placeholder="Enter Gemini API Key" 
+        class="text-sm px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 w-56">
+      <button onclick="saveApiKey()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-md font-medium border border-slate-300">
+        Save Key
+      </button>
+      <button onclick="runAiMeasurement()" id="btnAnalyze" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-md shadow flex items-center space-x-2">
+        <i data-lucide="play" class="w-4 h-4"></i>
+        <span>Analyze & Generate Bill</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto p-6 space-y-6">
+
+    <!-- Section 1: Project Details -->
+    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm no-print">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="file-spreadsheet" class="w-5 h-5 text-indigo-600"></i>
+          01. Project & Invoice Details (પ્રોજેક્ટ અને બિલિંગ વિગતો)
+        </h2>
+        <button onclick="loadSampleDetails()" class="text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded border border-indigo-200">
+          Load Sample Details (શ્રીજી હાઇટ્સ)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+        <div>
+          <label class="block text-slate-600 mb-1 font-medium">Project Name</label>
+          <input type="text" id="projName" value="Shreeji Heights — Residential Unit" class="w-full px-3 py-2 border rounded-md">
+        </div>
+        <div>
+          <label class="block text-slate-600 mb-1 font-medium">Client Name</label>
+          <input type="text" id="clientName" value="Patel Infra Developers Pvt. Ltd." class="w-full px-3 py-2 border rounded-md">
+        </div>
+        <div>
+          <label class="block text-slate-600 mb-1 font-medium">Site Location</label>
+          <input type="text" id="siteLoc" value="Sindhu Bhavan Road, Ahmedabad" class="w-full px-3 py-2 border rounded-md">
+        </div>
+        <div>
+          <label class="block text-slate-600 mb-1 font-medium">Contractor / Agency</label>
+          <input type="text" id="agencyName" value="Narmada Civil Engineers & Cont." class="w-full px-3 py-2 border rounded-md">
+        </div>
+        <div>
+          <label class="block text-slate-600 mb-1 font-medium">RA Bill / Invoice No.</label>
+          <input type="text" id="billNo" value="RA-BILL/2026-27/04" class="w-full px-3 py-2 border rounded-md">
+        </div>
+        <div>
+          <label class="block text-slate-600 mb-1 font-medium">Measurement Date</label>
+          <input type="date" id="billDate" class="w-full px-3 py-2 border rounded-md">
+        </div>
+        <div>
+          <label class="block text-slate-600 mb-1 font-medium">Retention Deduction (%)</label>
+          <input type="number" id="retentionPct" value="5" class="w-full px-3 py-2 border rounded-md">
+        </div>
+        <div>
+          <label class="block text-slate-600 mb-1 font-medium">GST Rate (%)</label>
+          <select id="gstRate" class="w-full px-3 py-2 border rounded-md">
+            <option value="18">18% (9% CGST + 9% SGST)</option>
+            <option value="12">12% (6% CGST + 6% SGST)</option>
+            <option value="5">5%</option>
+            <option value="0">0% (Nil)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Image Uploads -->
+    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm no-print">
+      <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+        <i data-lucide="camera" class="w-5 h-5 text-indigo-600"></i>
+        02. Dual Drawing & Site Inspection Capture (નકશો અને સાઇટ ફોટો)
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Blueprint -->
+        <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:border-indigo-400">
+          <p class="font-bold text-sm text-slate-800">Upload 1: Approved Floor Plan / Blueprint (નકશો)</p>
+          <input type="file" id="filePlan" accept="image/*" class="mt-2 text-xs" onchange="previewImg(event, 'previewPlan')">
+          <div class="mt-3 h-52 bg-slate-100 rounded flex items-center justify-center overflow-hidden">
+            <img id="previewPlan" class="max-h-full max-w-full object-contain hidden" />
+            <span id="planPlaceholder" class="text-xs text-slate-400">નકશો અપલોડ કરો અથવા પ્રીવ્યૂ જુઓ</span>
+          </div>
+        </div>
+
+        <!-- Site Photo -->
+        <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:border-indigo-400">
+          <p class="font-bold text-sm text-slate-800">Upload 2: On-Site Work Photo / Progress (સાઇટ ફોટો)</p>
+          <input type="file" id="fileSite" accept="image/*" class="mt-2 text-xs" onchange="previewImg(event, 'previewSite')">
+          <div class="mt-3 h-52 bg-slate-100 rounded flex items-center justify-center overflow-hidden">
+            <img id="previewSite" class="max-h-full max-w-full object-contain hidden" />
+            <span id="sitePlaceholder" class="text-xs text-slate-400">સાઇટ પર થયેલા કામનો ફોટો અપલોડ કરો</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Rate Card (BOQ) -->
+    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm no-print">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="list-checks" class="w-5 h-5 text-indigo-600"></i>
+          03. Rate Card / BOQ Items (કામના રેટ)
+        </h2>
+        <button onclick="addRateRow()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded font-medium border">
+          + Add Item
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse" id="rateTable">
+          <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+            <tr>
+              <th class="p-2 border">Item Description</th>
+              <th class="p-2 border w-28">Unit</th>
+              <th class="p-2 border w-32">Rate (₹)</th>
+              <th class="p-2 border w-16 text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="rateBody" class="divide-y divide-slate-200">
+            <!-- Defaults -->
+            <tr>
+              <td class="p-2 border"><input type="text" value="Internal Mala Plaster (12mm)" class="w-full bg-transparent"></td>
+              <td class="p-2 border"><input type="text" value="sq.ft" class="w-full bg-transparent"></td>
+              <td class="p-2 border"><input type="number" value="28" class="w-full bg-transparent"></td>
+              <td class="p-2 border text-center"><button onclick="this.closest('tr').remove()" class="text-red-500 hover:text-red-700 font-bold">×</button></td>
+            </tr>
+            <tr>
+              <td class="p-2 border"><input type="text" value="Vitrified Floor Tiles (600x600)" class="w-full bg-transparent"></td>
+              <td class="p-2 border"><input type="text" value="sq.ft" class="w-full bg-transparent"></td>
+              <td class="p-2 border"><input type="number" value="48" class="w-full bg-transparent"></td>
+              <td class="p-2 border text-center"><button onclick="this.closest('tr').remove()" class="text-red-500 hover:text-red-700 font-bold">×</button></td>
+            </tr>
+            <tr>
+              <td class="p-2 border"><input type="text" value="Brickwork 9 inch Outer Walls" class="w-full bg-transparent"></td>
+              <td class="p-2 border"><input type="text" value="sq.ft" class="w-full bg-transparent"></td>
+              <td class="p-2 border"><input type="number" value="65" class="w-full bg-transparent"></td>
+              <td class="p-2 border text-center"><button onclick="this.closest('tr').remove()" class="text-red-500 hover:text-red-700 font-bold">×</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loader" class="hidden bg-white border border-indigo-200 rounded-xl p-8 text-center space-y-3 shadow-md">
+      <div class="inline-block animate-spin w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full"></div>
+      <p class="font-bold text-slate-800">AI સાઇટ ડ્રોઇંગ અને ફોટાનું વિશ્લેષણ કરી રહ્યું છે...</p>
+      <p class="text-xs text-slate-500">ડાયમેન્શન માપણી, એરિયા કેલ્ક્યુલેશન અને રેટ્સ મુજબ બિલ તૈયાર થઈ રહ્યું છે.</p>
+    </div>
+
+    <!-- Section 4: Printable Bill & Report -->
+    <div id="printableBill" class="hidden bg-white rounded-xl border border-slate-200 p-8 shadow-sm space-y-6">
+      
+      <!-- Invoice Header -->
+      <div class="border-b pb-4 flex justify-between items-start">
+        <div>
+          <span class="text-xs font-bold text-indigo-600 uppercase tracking-widest">Interim Running Account Bill</span>
+          <h2 class="text-2xl font-bold text-slate-900" id="outProj">Shreeji Heights</h2>
+          <p class="text-sm text-slate-600" id="outSite">Sindhu Bhavan Road, Ahmedabad</p>
+        </div>
+        <div class="text-right text-sm">
+          <p class="font-semibold text-slate-800" id="outBillNo">RA-BILL/04</p>
+          <p class="text-slate-500 text-xs" id="outDate">Date: 05-12-2026</p>
+          <p class="text-xs text-slate-500 mt-1">Client: <span class="font-medium text-slate-700" id="outClient">Patel Infra</span></p>
+        </div>
+      </div>
+
+      <!-- Measurement Table -->
+      <div>
+        <h3 class="text-sm font-bold uppercase text-slate-700 mb-2">Detailed Measurement & Billing Sheet</h3>
+        <table class="w-full text-sm border-collapse border border-slate-300">
+          <thead class="bg-slate-100 text-slate-700 font-semibold text-xs uppercase">
+            <tr>
+              <th class="p-2 border border-slate-300 text-center w-12">#</th>
+              <th class="p-2 border border-slate-300">Description of Work</th>
+              <th class="p-2 border border-slate-300 text-right w-24">Planned Qty</th>
+              <th class="p-2 border border-slate-300 text-right w-24">Done Qty</th>
+              <th class="p-2 border border-slate-300 text-center w-16">Unit</th>
+              <th class="p-2 border border-slate-300 text-right w-24">Rate (₹)</th>
+              <th class="p-2 border border-slate-300 text-center w-16">Prog %</th>
+              <th class="p-2 border border-slate-300 text-right w-32">Amount (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="billItemsBody" class="text-slate-700">
+            <!-- Injected by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Totals & Deductions -->
+      <div class="flex justify-end">
+        <div class="w-80 space-y-2 text-sm border p-4 rounded-lg bg-slate-50">
+          <div class="flex justify-between">
+            <span class="text-slate-600">Sub Total:</span>
+            <span class="font-semibold" id="valSubTotal">₹0.00</span>
+          </div>
+          <div class="flex justify-between text-red-600">
+            <span id="labelRetention">Retention (5%):</span>
+            <span id="valRetention">-₹0.00</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span id="labelGst">GST (18%):</span>
+            <span id="valGst">+₹0.00</span>
+          </div>
+          <div class="border-t pt-2 flex justify-between font-bold text-base text-slate-900">
+            <span>Net Payable:</span>
+            <span class="text-indigo-600" id="valNetTotal">₹0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Observations -->
+      <div class="border-t pt-4">
+        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">AI Site Verification Notes:</h4>
+        <div id="aiNotes" class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded border">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <!-- Signatures -->
+      <div class="pt-12 grid grid-cols-3 gap-6 text-center text-xs text-slate-500">
+        <div class="border-t border-slate-300 pt-2 font-medium">Site Engineer (Measured By)</div>
+        <div class="border-t border-slate-300 pt-2 font-medium">Quality Surveyor / Billing</div>
+        <div class="border-t border-slate-300 pt-2 font-medium">Client / Project Manager (Approved By)</div>
+      </div>
+
+      <!-- Print Button -->
+      <div class="text-right no-print pt-4">
+        <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm px-6 py-2.5 rounded shadow">
+          Print / Save as PDF
+        </button>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script>
+    lucide.createIcons();
+
+    // Default Date
+    document.getElementById('billDate').value = new Date().toISOString().split('T')[0];
+
+    // LocalStorage for API Key
+    const savedKey = localStorage.getItem('GEMINI_API_KEY');
+    if (savedKey) document.getElementById('geminiApiKey').value = savedKey;
+
+    function saveApiKey() {
+      const val = document.getElementById('geminiApiKey').value.trim();
+      if (val) {
+        localStorage.setItem('GEMINI_API_KEY', val);
+        alert('API Key સાચવવામાં આવી છે.');
+      }
+    }
+
+    function previewImg(event, imgId) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = document.getElementById(imgId);
+          img.src = e.target.result;
+          img.classList.remove('hidden');
+          const placeholder = document.getElementById(imgId === 'previewPlan' ? 'planPlaceholder' : 'sitePlaceholder');
+          if (placeholder) placeholder.classList.add('hidden');
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function addRateRow() {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="p-2 border"><input type="text" placeholder="Item Name" class="w-full bg-transparent"></td>
+        <td class="p-2 border"><input type="text" value="sq.ft" class="w-full bg-transparent"></td>
+        <td class="p-2 border"><input type="number" value="0" class="w-full bg-transparent"></td>
+        <td class="p-2 border text-center"><button onclick="this.closest('tr').remove()" class="text-red-500 font-bold">×</button></td>
+      `;
+      document.getElementById('rateBody').appendChild(tr);
+    }
+
+    async function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function runAiMeasurement() {
+      const apiKey = document.getElementById('geminiApiKey').value.trim();
+      if (!apiKey) {
+        alert("મહેરબાની કરીને તમારી Gemini API Key એન્ટર કરો.");
+        return;
+      }
+
+      const planInput = document.getElementById('filePlan');
+      const siteInput = document.getElementById('fileSite');
+
+      if (!planInput.files[0]) {
+        alert("મહેરબાની કરીને Floor Plan (Upload 1) અપલોડ કરો.");
+        return;
+      }
+
+      // Gather Rate Card
+      const rateRows = document.querySelectorAll('#rateBody tr');
+      const rateCard = [];
+      rateRows.forEach(row => {
+        const inputs = row.querySelectorAll('input');
+        if (inputs[0].value.trim()) {
+          rateCard.push({
+            item: inputs[0].value.trim(),
+            unit: inputs[1].value.trim(),
+            rate: parseFloat(inputs[2].value) || 0
+          });
+        }
+      });
+
+      // Show Loader
+      document.getElementById('loader').classList.remove('hidden');
+      document.getElementById('printableBill').classList.add('hidden');
+
+      try {
+        const planBase64 = await fileToBase64(planInput.files[0]);
+        let promptParts = [
+          {
+            text: `You are an expert Civil Estimation & Billing Engineer. 
+Analyze the provided blueprint/floor plan image and compare it with the site condition.
+Here is the contractor's BOQ Rate Card:
+${JSON.stringify(rateCard, null, 2)}
+
+Instructions:
+1. Extract rooms, wall dimensions, and approximate floor/plaster areas.
+2. If a site progress photo is provided, determine completed work vs planned work. If only blueprint is given, estimate typical completed work or treat as measured planned quantities.
+3. Return STRICTLY a JSON object with this structure:
+{
+  "items": [
+    {
+      "description": "Item description matching rate card",
+      "planned_qty": 450,
+      "completed_qty": 350,
+      "unit": "sq.ft",
+      "rate": 28,
+      "progress_pct": 77.7
+    }
+  ],
+  "site_notes": "Observations on dimensions read, masonry work done, rooms identified."
+}`
+          },
+          { inline_data: { mime_type: planInput.files[0].type, data: planBase64 } }
+        ];
+
+        if (siteInput.files[0]) {
+          const siteBase64 = await fileToBase64(siteInput.files[0]);
+          promptParts.push({ inline_data: { mime_type: siteInput.files[0].type, data: siteBase64 } });
+        }
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: promptParts }] })
+        });
+
+        const data = await res.json();
+        const rawText = data.candidates[0].content.parts[0].text;
+        const cleanJsonStr = rawText.replace(/```json|```/g, '').trim();
+        const result = JSON.parse(cleanJsonStr);
+
+        renderBill(result);
+
+      } catch (err) {
+        alert("એરર આવી: " + err.message);
+      } finally {
+        document.getElementById('loader').classList.add('hidden');
+      }
+    }
+
+    function renderBill(result) {
+      document.getElementById('outProj').innerText = document.getElementById('projName').value;
+      document.getElementById('outSite').innerText = document.getElementById('siteLoc').value;
+      document.getElementById('outClient').innerText = document.getElementById('clientName').value;
+      document.getElementById('outBillNo').innerText = document.getElementById('billNo').value;
+      document.getElementById('outDate').innerText = "Date: " + document.getElementById('billDate').value;
+
+      const tbody = document.getElementById('billItemsBody');
+      tbody.innerHTML = '';
+
+      let subTotal = 0;
+
+      result.items.forEach((it, idx) => {
+        const amt = (it.completed_qty || 0) * (it.rate || 0);
+        subTotal += amt;
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td class="p-2 border border-slate-300 text-center">${idx + 1}</td>
+          <td class="p-2 border border-slate-300 font-medium">${it.description}</td>
+          <td class="p-2 border border-slate-300 text-right">${it.planned_qty}</td>
+          <td class="p-2 border border-slate-300 text-right font-semibold text-indigo-700">${it.completed_qty}</td>
+          <td class="p-2 border border-slate-300 text-center">${it.unit}</td>
+          <td class="p-2 border border-slate-300 text-right">₹${it.rate}</td>
+          <td class="p-2 border border-slate-300 text-center">${it.progress_pct || Math.round((it.completed_qty/it.planned_qty)*100)}%</td>
+          <td class="p-2 border border-slate-300 text-right font-bold">₹${amt.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      const retPct = parseFloat(document.getElementById('retentionPct').value) || 0;
+      const gstPct = parseFloat(document.getElementById('gstRate').value) || 0;
+
+      const retAmt = (subTotal * retPct) / 100;
+      const taxable = subTotal - retAmt;
+      const gstAmt = (taxable * gstPct) / 100;
+      const netTotal = taxable + gstAmt;
+
+      document.getElementById('valSubTotal').innerText = `₹${subTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+      document.getElementById('labelRetention').innerText = `Retention (${retPct}%):`;
+      document.getElementById('valRetention').innerText = `-₹${retAmt.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+      document.getElementById('labelGst').innerText = `GST (${gstPct}%):`;
+      document.getElementById('valGst').innerText = `+₹${gstAmt.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+      document.getElementById('valNetTotal').innerText = `₹${netTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+
+      document.getElementById('aiNotes').innerText = result.site_notes || "માપણી નકશાના ડાયમેન્શન પરથી ગણવામાં આવી છે.";
+
+      document.getElementById('printableBill').classList.remove('hidden');
+      document.getElementById('printableBill').scrollIntoView({ behavior: 'smooth' });
+    }
+  </script>
+</body>
 </html>
