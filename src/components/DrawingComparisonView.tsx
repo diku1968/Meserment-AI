@@ -26,6 +26,7 @@ interface DrawingComparisonViewProps {
   comparisonReport: DrawingComparisonReport | null;
   onUpdateComparisonReport: (report: DrawingComparisonReport) => void;
   onGenerateBillFromComparison: (mode: 'difference' | 'revised', approvedItems: any[]) => void;
+  token: string | null;
 }
 
 export function DrawingComparisonView({
@@ -33,6 +34,7 @@ export function DrawingComparisonView({
   comparisonReport,
   onUpdateComparisonReport,
   onGenerateBillFromComparison,
+  token,
 }: DrawingComparisonViewProps) {
   const [oldDrawing, setOldDrawing] = useState<UploadedImage | null>(null);
   const [newDrawing, setNewDrawing] = useState<UploadedImage | null>(null);
@@ -87,9 +89,12 @@ export function DrawingComparisonView({
     let compReport: DrawingComparisonReport | null = null;
 
     try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
       const response = await fetch('/api/drawing-compare', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           oldDrawing: { mimeType: oldDrawing.mimeType, base64Data: stripBase64(oldDrawing.dataUrl) },
           newDrawing: { mimeType: newDrawing.mimeType, base64Data: stripBase64(newDrawing.dataUrl) },

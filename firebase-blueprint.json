@@ -1,0 +1,77 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with role (ADMIN or CLIENT) and organization association",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 255 },
+        "role": { "type": "string", "enum": ["ADMIN", "CLIENT"] },
+        "organizationId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "organizationId", "status"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Construction measurement project belonging to a specific organization",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "organizationId": { "type": "string", "maxLength": 128 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "projectName": { "type": "string", "maxLength": 255 },
+        "clientName": { "type": "string", "maxLength": 255 },
+        "siteLocation": { "type": "string", "maxLength": 255 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "organizationId", "ownerUid", "projectName"]
+    },
+    "Drawing": {
+      "title": "Drawing",
+      "description": "Old and new drawings / revisions for project comparison",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "organizationId": { "type": "string", "maxLength": 128 },
+        "revisionType": { "type": "string", "enum": ["OLD", "NEW"] },
+        "storagePath": { "type": "string", "maxLength": 512 }
+      },
+      "required": ["id", "projectId", "organizationId", "revisionType"]
+    },
+    "BillingReport": {
+      "title": "BillingReport",
+      "description": "RA Bills, Difference Bills, and Full Revised Bills",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "organizationId": { "type": "string", "maxLength": 128 },
+        "netPayableAmount": { "type": "number" },
+        "generatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "projectId", "organizationId"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "User" },
+      "description": "User profile records"
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "Project" },
+      "description": "Tenant isolated construction projects"
+    },
+    "/drawings/{drawingId}": {
+      "schema": { "$ref": "Drawing" },
+      "description": "Tenant isolated drawing revisions"
+    },
+    "/billingReports/{reportId}": {
+      "schema": { "$ref": "BillingReport" },
+      "description": "Tenant isolated billing reports"
+    }
+  }
+}

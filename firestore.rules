@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        resource.data.role == 'ADMIN' || 
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && getUserData().role == 'ADMIN');
+    }
+
+    function belongsToOrg(orgId) {
+      return isAuthenticated() && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+        getUserData().organizationId == orgId &&
+        getUserData().status == 'ACTIVE';
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow create: if isAuthenticated() && request.auth.uid == userId;
+      allow update: if isAuthenticated() && (isAdmin() || (request.auth.uid == userId && !('role' in request.resource.data)));
+      allow delete: if isAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow read, write: if isAuthenticated() && (isAdmin() || belongsToOrg(resource.data.organizationId));
+      allow create: if isAuthenticated() && (isAdmin() || belongsToOrg(request.resource.data.organizationId));
+    }
+
+    match /drawings/{drawingId} {
+      allow read, write: if isAuthenticated() && (isAdmin() || belongsToOrg(resource.data.organizationId));
+      allow create: if isAuthenticated() && (isAdmin() || belongsToOrg(request.resource.data.organizationId));
+    }
+
+    match /billingReports/{reportId} {
+      allow read, write: if isAuthenticated() && (isAdmin() || belongsToOrg(resource.data.organizationId));
+      allow create: if isAuthenticated() && (isAdmin() || belongsToOrg(request.resource.data.organizationId));
+    }
+  }
+}

@@ -127,4 +127,4 @@ export interface ReconciliationReport {
   items: ReconciliationItem[];
 }
 
-export type ActiveTab = 'setup' | 'rates' | 'report' | 'comparison' | 'reconciliation' | 'history';
+export type ActiveTab = 'setup' | 'rates' | 'report' | 'comparison' | 'reconciliation' | 'history' | 'admin';

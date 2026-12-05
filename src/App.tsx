@@ -12,8 +12,17 @@ import {
   Check,
   GitCompare,
   Building2,
+  Shield,
+  LogIn,
+  LogOut,
+  UserCheck,
 } from 'lucide-react';
 import { GoogleGenAI, Type } from '@google/genai';
+import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
+import { auth } from './utils/firebase';
+import { AuthModal } from './components/AuthModal';
+import { AdminDashboard } from './components/AdminDashboard';
+import { SubscriptionView } from './components/SubscriptionView';
 import type {
   ActiveTab,
   BillingReport,
@@ -55,6 +64,52 @@ function stripDataUrlPrefix(dataUrl: string): string {
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('setup');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Firebase Auth State
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [idToken, setIdToken] = useState<string | null>(null);
+  const [userRole, setUserRole] = useState<'ADMIN' | 'CLIENT'>('CLIENT');
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [isSubscriptionActive, setIsSubscriptionActive] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      setCurrentUser(user);
+      if (user) {
+        const token = await user.getIdToken();
+        setIdToken(token);
+        const email = user.email || '';
+        const isAdmin = email === 'dhirenpathak1970@gmail.com' || email.includes('admin');
+        setUserRole(isAdmin ? 'ADMIN' : 'CLIENT');
+      } else {
+        setIdToken(null);
+        setUserRole('CLIENT');
+      }
+    });
+    return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!currentUser || userRole === 'ADMIN') {
+      setIsSubscriptionActive(true);
+      return;
+    }
+    const checkSub = async () => {
+      if (!idToken) return;
+      try {
+        const res = await fetch('/api/payment/status', {
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setIsSubscriptionActive(data.subscription?.status === 'ACTIVE');
+        }
+      } catch (err) {
+        console.error('Sub check error:', err);
+      }
+    };
+    checkSub();
+  }, [currentUser, idToken, userRole]);
 
   const [projectInfo, setProjectInfo] = useState<ProjectInfo>(() =>
     loadFromStorage(STORAGE_KEYS.projectInfo, DEFAULT_PROJECT_INFO)
@@ -136,9 +191,12 @@ export default function App() {
     let responseData: { report?: BillingReport; error?: string } | null = null;
 
     try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (idToken) headers['Authorization'] = `Bearer ${idToken}`;
+
       const response = await fetch('/api/analyze', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           blueprintImage: {
             mimeType: blueprintImage.mimeType,
@@ -156,17 +214,19 @@ export default function App() {
       const contentType = response.headers.get('content-type') || '';
       if (response.ok && contentType.includes('application/json')) {
         responseData = (await response.json()) as { report?: BillingReport; error?: string };
+      } else if (response.status === 402) {
+        setIsSubscriptionActive(false);
+        throw new Error('Subscription required or expired. Please complete UPI payment.');
       }
-    } catch {
-      // Backend proxy unavailable (e.g. GitHub Pages static hosting) — fallback to browser client SDK
+    } catch (err: any) {
+      // Backend error or proxy unavailable
     }
 
-    // Client-side fallback if backend API is not available
     if (!responseData || !responseData.report) {
       const apiKey = localStorage.getItem('GEMINI_API_KEY');
       if (!apiKey) {
         setIsAnalyzing(false);
-        setErrorMessage('Backend server unavailable (Static Hosting mode). Please enter your Gemini API Key in the top bar to run AI measurements directly in the browser.');
+        setErrorMessage('Backend server unavailable. Please enter your Gemini API Key in the top bar to run AI measurements directly in the browser.');
         return;
       }
 
@@ -344,6 +404,34 @@ export default function App() {
     window.print();
   };
 
+  if (currentUser && userRole === 'CLIENT' && !isSubscriptionActive) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col">
+        <header className="bg-white border-b px-6 py-4 flex justify-between items-center shadow-xs">
+          <div className="flex items-center gap-2">
+            <Building2 className="w-6 h-6 text-indigo-600" />
+            <h1 className="text-lg font-bold text-slate-900">SiteMeasure AI — Subscription Required</h1>
+          </div>
+          <div className="flex items-center gap-3 text-xs">
+            <span className="font-medium text-slate-600">{currentUser.email}</span>
+            <button
+              onClick={() => signOut(auth)}
+              className="bg-red-50 text-red-600 border border-red-200 px-3 py-1.5 rounded font-semibold cursor-pointer"
+            >
+              Sign Out
+            </button>
+          </div>
+        </header>
+        <main className="flex-1">
+          <SubscriptionView
+            token={idToken}
+            onSubscriptionActivated={() => setIsSubscriptionActive(true)}
+          />
+        </main>
+      </div>
+    );
+  }
+
   const navItems: Array<{
     id: ActiveTab;
     label: string;
@@ -366,6 +454,10 @@ export default function App() {
       meta: billHistory.length > 0 ? `${billHistory.length}` : undefined,
     },
   ];
+
+  if (userRole === 'ADMIN') {
+    navItems.push({ id: 'admin', label: 'Admin Governance', icon: Shield });
+  }
 
   const activeNavLabel = navItems.find((n) => n.id === activeTab)?.label ?? 'Site & Drawings';
   const canQuickAnalyze = Boolean(blueprintImage && sitePhotoImage && rateCard.length > 0 && !isAnalyzing);
@@ -461,22 +553,38 @@ export default function App() {
               >
                 <Menu className="w-5 h-5" />
               </button>
-
-              <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-slate-500 min-w-0">
-                <span className="font-semibold text-slate-900 lg:hidden whitespace-nowrap">SiteMeasure AI</span>
-                <span className="lg:hidden text-slate-300" aria-hidden="true">/</span>
-                <span className="hidden sm:inline truncate max-w-[200px] text-slate-600">
-                  {projectInfo.projectName || 'Civil Project'}
-                </span>
-                <span className="hidden sm:inline text-slate-300" aria-hidden="true">/</span>
-                <span className="font-semibold text-slate-900 truncate">{activeNavLabel}</span>
-              </nav>
+              <h1 className="text-base sm:text-lg font-bold text-slate-900 truncate">
+                {activeNavLabel}
+              </h1>
             </div>
 
-            <div className="flex items-center gap-3 shrink-0">
-              <span className="hidden xl:inline text-xs text-slate-500 font-medium bg-slate-100 px-2.5 py-1 rounded-md">
-                Aivanta Technologies SaaS
-              </span>
+            <div className="flex items-center gap-3">
+              {currentUser ? (
+                <div className="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-lg border text-xs">
+                  <UserCheck className="w-4 h-4 text-emerald-600" />
+                  <span className="font-medium text-slate-800 max-w-[160px] truncate">{currentUser.email}</span>
+                  <span className={`px-1.5 py-0.5 rounded font-bold text-[10px] ${userRole === 'ADMIN' ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'}`}>
+                    {userRole}
+                  </span>
+                  <button
+                    onClick={() => signOut(auth)}
+                    className="ml-2 text-red-600 hover:text-red-800 font-semibold flex items-center gap-1 cursor-pointer"
+                    title="Sign Out"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Logout</span>
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setAuthModalOpen(true)}
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs px-4 py-2 rounded-lg shadow-xs flex items-center gap-1.5 cursor-pointer"
+                >
+                  <LogIn className="w-4 h-4" />
+                  <span>Client Sign In / Register</span>
+                </button>
+              )}
+
               {activeTab === 'report' && activeReport ? (
                 <button
                   type="button"
@@ -486,7 +594,7 @@ export default function App() {
                   <Printer className="w-3.5 h-3.5" />
                   Print / Save PDF
                 </button>
-              ) : (
+              ) : activeTab !== 'admin' && (
                 <button
                   type="button"
                   onClick={() => void handleAnalyze()}
@@ -541,6 +649,7 @@ export default function App() {
                 comparisonReport={comparisonReport}
                 onUpdateComparisonReport={setComparisonReport}
                 onGenerateBillFromComparison={handleGenerateBillFromComparison}
+                token={idToken}
               />
             )}
 
@@ -567,11 +676,21 @@ export default function App() {
                 onStartNew={() => setActiveTab('setup')}
               />
             )}
+
+            {activeTab === 'admin' && (
+              <AdminDashboard token={idToken} />
+            )}
           </main>
         </div>
       </div>
 
       <PrintInvoiceSheet report={activeReport} />
+
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        onSuccess={() => {}}
+      />
     </>
   );
 }
