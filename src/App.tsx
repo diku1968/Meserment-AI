@@ -23,6 +23,7 @@ import { auth } from './utils/firebase';
 import { AuthModal } from './components/AuthModal';
 import { AdminDashboard } from './components/AdminDashboard';
 import { SubscriptionView } from './components/SubscriptionView';
+import { apiFetch } from './utils/api';
 import type {
   ActiveTab,
   BillingReport,
@@ -97,7 +98,7 @@ export default function App() {
     const checkSub = async () => {
       if (!idToken) return;
       try {
-        const res = await fetch('/api/payment/status', {
+        const res = await apiFetch('/api/payment/status', {
           headers: { Authorization: `Bearer ${idToken}` },
         });
         if (res.ok) {
@@ -194,7 +195,7 @@ export default function App() {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       if (idToken) headers['Authorization'] = `Bearer ${idToken}`;
 
-      const response = await fetch('/api/analyze', {
+      const response = await apiFetch('/api/analyze', {
         method: 'POST',
         headers,
         body: JSON.stringify({

@@ -20,6 +20,7 @@ import type {
   ReviewStatus,
 } from '../types';
 import { formatINR, formatQty } from '../utils/format';
+import { apiFetch } from '../utils/api';
 
 interface DrawingComparisonViewProps {
   rateCard: RateCardItem[];
@@ -92,7 +93,7 @@ export function DrawingComparisonView({
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       if (token) headers['Authorization'] = `Bearer ${token}`;
 
-      const response = await fetch('/api/drawing-compare', {
+      const response = await apiFetch('/api/drawing-compare', {
         method: 'POST',
         headers,
         body: JSON.stringify({

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Shield, Users, Activity, CheckCircle2, RefreshCw, CreditCard, Check, X } from 'lucide-react';
+import { apiFetch } from '../utils/api';
 
 interface AdminDashboardProps {
   token: string | null;
@@ -17,10 +18,10 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
     setLoading(true);
     try {
       const [cRes, aRes, sRes, pRes] = await Promise.all([
-        fetch('/api/admin/clients', { headers: { Authorization: `Bearer ${token}` } }),
-        fetch('/api/admin/audit', { headers: { Authorization: `Bearer ${token}` } }),
-        fetch('/api/security-test', { headers: { Authorization: `Bearer ${token}` } }),
-        fetch('/api/admin/payments', { headers: { Authorization: `Bearer ${token}` } }),
+        apiFetch('/api/admin/clients', { headers: { Authorization: `Bearer ${token}` } }),
+        apiFetch('/api/admin/audit', { headers: { Authorization: `Bearer ${token}` } }),
+        apiFetch('/api/security-test', { headers: { Authorization: `Bearer ${token}` } }),
+        apiFetch('/api/admin/payments', { headers: { Authorization: `Bearer ${token}` } }),
       ]);
 
       if (cRes.ok) {
@@ -53,7 +54,7 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
   const handleApprovePayment = async (paymentId: string) => {
     if (!token) return;
     try {
-      const res = await fetch(`/api/admin/payments/${paymentId}/approve`, {
+      const res = await apiFetch(`/api/admin/payments/${paymentId}/approve`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -75,7 +76,7 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
     if (!note) return;
 
     try {
-      const res = await fetch(`/api/admin/payments/${paymentId}/reject`, {
+      const res = await apiFetch(`/api/admin/payments/${paymentId}/reject`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -92,6 +93,55 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
       }
     } catch (err: any) {
       alert(err.message || 'Error rejecting payment.');
+    }
+  };
+
+  const handleEngineerApprove = async (uid: string) => {
+    if (!token) return;
+    const notes = prompt('Enter engineer approval notes/comments:', 'Site measurements and architectural drawings verified.');
+    try {
+      const res = await apiFetch(`/api/admin/engineer-approve/${uid}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ notes })
+      });
+      if (res.ok) {
+        alert('Engineer approval granted successfully!');
+        fetchData();
+      } else {
+        const d = await res.json();
+        alert(d.error || 'Failed to approve engineer review.');
+      }
+    } catch (err: any) {
+      alert(err.message || 'Error approving engineer review.');
+    }
+  };
+
+  const handleEngineerReject = async (uid: string) => {
+    if (!token) return;
+    const notes = prompt('Enter engineer rejection reason:', 'Blueprint measurements exceed permissible limits.');
+    if (!notes) return;
+    try {
+      const res = await apiFetch(`/api/admin/engineer-reject/${uid}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ notes })
+      });
+      if (res.ok) {
+        alert('Engineer review rejected.');
+        fetchData();
+      } else {
+        const d = await res.json();
+        alert(d.error || 'Failed to reject engineer review.');
+      }
+    } catch (err: any) {
+      alert(err.message || 'Error rejecting engineer review.');
     }
   };
 
@@ -221,8 +271,8 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
                 <th className="p-3 border">User UID</th>
                 <th className="p-3 border">Email</th>
                 <th className="p-3 border">Role</th>
-                <th className="p-3 border">Status</th>
-                <th className="p-3 border">Created At</th>
+                <th className="p-3 border">Engineer Review</th>
+                <th className="p-3 border text-center">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 text-slate-700 text-xs">
@@ -236,9 +286,26 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
                     </span>
                   </td>
                   <td className="p-3 border">
-                    <span className="text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded">Active</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700">
+                      Pending Review
+                    </span>
                   </td>
-                  <td className="p-3 border text-slate-500">{c.metadata?.creationTime || 'N/A'}</td>
+                  <td className="p-3 border text-center">
+                    <div className="flex items-center justify-center gap-2">
+                      <button
+                        onClick={() => handleEngineerApprove(c.uid)}
+                        className="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-xs font-semibold flex items-center gap-1 shadow cursor-pointer"
+                      >
+                        <Check className="w-3.5 h-3.5" /> Approve Eng.
+                      </button>
+                      <button
+                        onClick={() => handleEngineerReject(c.uid)}
+                        className="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded text-xs font-semibold flex items-center gap-1 shadow cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" /> Reject
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>

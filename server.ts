@@ -79,8 +79,10 @@ async function verifySubscriptionAndTenant(req: Request, res: Response, next: Fu
     const isAdmin = email === 'dhirenpathak1970@gmail.com' || email.includes('admin') || decoded.role === 'ADMIN';
     
     const store = loadPaymentsStore();
-    const sub = store.subscriptions[decoded.uid];
-    const isSubActive = isAdmin || (sub && sub.status === 'ACTIVE' && (!sub.expiresAt || new Date(sub.expiresAt) > new Date()));
+    const sub = store.subscriptions[decoded.uid] || { status: 'PENDING_PAYMENT', engineerStatus: 'PENDING_ENGINEER_APPROVAL' };
+    const isSubActive = isAdmin || (sub.status === 'ACTIVE' && (!sub.expiresAt || new Date(sub.expiresAt) > new Date()));
+    const isEngineerApproved = isAdmin || (sub.engineerStatus === 'APPROVED');
+    const isNotSuspended = sub.status !== 'SUSPENDED' && sub.engineerStatus !== 'REJECTED';
 
     (req as any).user = {
       uid: decoded.uid,
@@ -88,12 +90,14 @@ async function verifySubscriptionAndTenant(req: Request, res: Response, next: Fu
       role: isAdmin ? 'ADMIN' : 'CLIENT',
       organizationId: decoded.uid,
       subscriptionActive: isSubActive,
+      engineerApproved: isEngineerApproved,
     };
 
-    if (!isAdmin && !isSubActive && !req.path.includes('/api/payment') && !req.path.includes('/api/health')) {
+    if (!isAdmin && (!isSubActive || !isEngineerApproved || !isNotSuspended) && !req.path.includes('/api/payment') && !req.path.includes('/api/health')) {
       res.status(402).json({ 
-        error: 'Payment required: Subscription is pending or expired.',
-        subscriptionStatus: sub ? sub.status : 'PENDING_PAYMENT'
+        error: 'Access blocked: Active subscription and Engineer approval are required.',
+        subscriptionStatus: sub.status,
+        engineerApprovalStatus: sub.engineerStatus || 'PENDING_ENGINEER_APPROVAL'
       });
       return;
     }
@@ -365,6 +369,18 @@ async function startServer() {
   const app = express();
 
   app.use(express.json({ limit: '35mb' }));
+
+  const allowedOrigin = process.env.CORS_ALLOWED_ORIGIN || '*';
+  app.use((req: Request, res: Response, next: Function) => {
+    res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    if (req.method === 'OPTIONS') {
+      res.sendStatus(200);
+      return;
+    }
+    next();
+  });
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ status: 'ok', hasApiKey: Boolean(process.env.GEMINI_API_KEY) });
@@ -790,12 +806,45 @@ async function startServer() {
     payment.rejectionNote = rejectionNote || 'Invalid UTR or payment amount mismatch.';
 
     store.subscriptions[payment.uid] = {
+      ...store.subscriptions[payment.uid],
       status: 'REJECTED',
       rejectionNote: payment.rejectionNote,
     };
     savePaymentsStore(store);
 
     res.json({ success: true, payment });
+  });
+
+  app.post('/api/admin/engineer-approve/:uid', verifyAdmin, (req: Request, res: Response) => {
+    const adminUser = (req as any).user;
+    const { uid } = req.params;
+    const { notes } = req.body;
+    const store = loadPaymentsStore();
+    if (!store.subscriptions[uid]) {
+      store.subscriptions[uid] = { status: 'PENDING_PAYMENT' };
+    }
+    store.subscriptions[uid].engineerStatus = 'APPROVED';
+    store.subscriptions[uid].engineerApprovedBy = adminUser.email;
+    store.subscriptions[uid].engineerApprovedAt = new Date().toISOString();
+    store.subscriptions[uid].engineerNotes = notes || 'Site inspection and drawings verified.';
+    savePaymentsStore(store);
+    res.json({ success: true, subscription: store.subscriptions[uid] });
+  });
+
+  app.post('/api/admin/engineer-reject/:uid', verifyAdmin, (req: Request, res: Response) => {
+    const adminUser = (req as any).user;
+    const { uid } = req.params;
+    const { notes } = req.body;
+    const store = loadPaymentsStore();
+    if (!store.subscriptions[uid]) {
+      store.subscriptions[uid] = { status: 'PENDING_PAYMENT' };
+    }
+    store.subscriptions[uid].engineerStatus = 'REJECTED';
+    store.subscriptions[uid].engineerRejectedBy = adminUser.email;
+    store.subscriptions[uid].engineerRejectedAt = new Date().toISOString();
+    store.subscriptions[uid].engineerNotes = notes || 'Site measurements or blueprint dimensions non-compliant.';
+    savePaymentsStore(store);
+    res.json({ success: true, subscription: store.subscriptions[uid] });
   });
 
   app.get('/api/security-test', verifyTokenAndTenant, async (req: Request, res: Response) => {

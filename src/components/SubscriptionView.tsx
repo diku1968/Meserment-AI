@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { QrCode, CreditCard, Send, CheckCircle2, AlertCircle, Clock, RefreshCw } from 'lucide-react';
+import { apiFetch } from '../utils/api';
 
 interface SubscriptionViewProps {
   token: string | null;
@@ -20,13 +21,13 @@ export function SubscriptionView({ token, onSubscriptionActivated }: Subscriptio
   const fetchStatus = async () => {
     if (!token) return;
     try {
-      const res = await fetch('/api/payment/status', {
+      const res = await apiFetch('/api/payment/status', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
         const data = await res.json();
         setStatusData(data);
-        if (data.subscription?.status === 'ACTIVE') {
+        if (data.subscription?.status === 'ACTIVE' && data.subscription?.engineerStatus === 'APPROVED') {
           onSubscriptionActivated();
         }
       }
@@ -52,7 +53,7 @@ export function SubscriptionView({ token, onSubscriptionActivated }: Subscriptio
     setLoading(true);
 
     try {
-      const res = await fetch('/api/payment/submit', {
+      const res = await apiFetch('/api/payment/submit', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -98,27 +99,34 @@ export function SubscriptionView({ token, onSubscriptionActivated }: Subscriptio
           Unlock full access to autonomous civil measurement, drawing comparisons, and AI billing by subscribing via secure UPI payment.
         </p>
 
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold mt-2">
-          {subStatus === 'ACTIVE' && (
-            <span className="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full flex items-center gap-1">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Subscription Active
-            </span>
-          )}
-          {subStatus === 'PAYMENT_SUBMITTED' && (
-            <span className="bg-amber-100 text-amber-800 px-3 py-1 rounded-full flex items-center gap-1">
-              <Clock className="w-4 h-4 text-amber-600" /> Payment Submitted — Verification Pending
-            </span>
-          )}
-          {subStatus === 'REJECTED' && (
-            <span className="bg-red-100 text-red-800 px-3 py-1 rounded-full flex items-center gap-1">
-              <AlertCircle className="w-4 h-4 text-red-600" /> Payment Rejected. Please resubmit correct UTR.
-            </span>
-          )}
-          {subStatus === 'PENDING_PAYMENT' && (
-            <span className="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full flex items-center gap-1">
-              <CreditCard className="w-4 h-4 text-indigo-600" /> Action Required: Complete UPI Payment
-            </span>
-          )}
+        <div className="flex flex-wrap items-center justify-center gap-3 mt-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold">
+            {subStatus === 'ACTIVE' ? (
+              <span className="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Payment: Verified Active
+              </span>
+            ) : (
+              <span className="bg-amber-100 text-amber-800 px-3 py-1 rounded-full flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5 text-amber-600" /> Payment: {subStatus}
+              </span>
+            )}
+          </div>
+
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold">
+            {statusData?.subscription?.engineerStatus === 'APPROVED' ? (
+              <span className="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Engineer Review: Approved
+              </span>
+            ) : statusData?.subscription?.engineerStatus === 'REJECTED' ? (
+              <span className="bg-red-100 text-red-800 px-3 py-1 rounded-full flex items-center gap-1">
+                <AlertCircle className="w-3.5 h-3.5 text-red-600" /> Engineer Review: Rejected
+              </span>
+            ) : (
+              <span className="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5 text-indigo-600" /> Engineer Review: Pending Approval
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
