@@ -23,6 +23,7 @@ import { auth } from './utils/firebase';
 import { AuthModal } from './components/AuthModal';
 import { AdminDashboard } from './components/AdminDashboard';
 import { SubscriptionView } from './components/SubscriptionView';
+import { LandingScreen } from './components/LandingScreen';
 import { apiFetch } from './utils/api';
 import type {
   ActiveTab,
@@ -404,6 +405,19 @@ export default function App() {
   const handlePrint = () => {
     window.print();
   };
+
+  if (!currentUser) {
+    return (
+      <>
+        <LandingScreen onOpenAuth={() => setAuthModalOpen(true)} />
+        <AuthModal
+          isOpen={authModalOpen}
+          onClose={() => setAuthModalOpen(false)}
+          onSuccess={() => setAuthModalOpen(false)}
+        />
+      </>
+    );
+  }
 
   if (currentUser && userRole === 'CLIENT' && !isSubscriptionActive) {
     return (
