@@ -541,8 +541,16 @@ export default function App() {
         </ul>
       </div>
 
-      <div className="p-3 border-t border-slate-200 bg-white text-center overflow-hidden">
+      <div className="p-3 border-t border-slate-200 bg-white text-center space-y-3 overflow-hidden">
         <div id="container-a55f9a09f6b11e410b601a616898ad69" className="mx-auto max-w-full"></div>
+        <a
+          href="https://araplhn.org/4/7f8f5f018a1deb3722493096d21ec265"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block w-full py-2 px-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold rounded-lg border border-indigo-200 text-center text-xs transition"
+        >
+          ✨ Special Offers / Partner Tools
+        </a>
       </div>
     </div>
   );
