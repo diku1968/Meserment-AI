@@ -193,7 +193,7 @@ export default function App() {
     }
 
     setIsAnalyzing(true);
-    setAnalysisStage('Aivanta AI Engine: Reading floor plan dimensions & comparing site progress...');
+    setAnalysisStage('Diku AI Engine: Reading floor plan dimensions & comparing site progress...');
 
     let responseData: { report?: BillingReport; error?: string } | null = null;
 
@@ -494,7 +494,7 @@ export default function App() {
           </span>
         </div>
         <span className="text-[10px] font-semibold text-indigo-600 tracking-wide uppercase mt-0.5">
-          Aivanta Technologies
+          Diku Developers
         </span>
       </div>
 
@@ -531,7 +531,7 @@ export default function App() {
       </nav>
 
       <div className="p-4 border-t border-slate-200 bg-slate-50/70 space-y-2.5 text-xs">
-        <p className="font-semibold text-slate-700">Aivanta SaaS Status</p>
+        <p className="font-semibold text-slate-700">Diku SaaS Status</p>
         <ul className="space-y-1.5 text-slate-600">
           <li className="flex items-center justify-between">
             <span>Floor Plan</span>

@@ -523,7 +523,7 @@ async function startServer() {
       };
 
       const ai = getAiClient();
-      const systemInstruction = `You are a Senior Chartered Civil Quantity Surveyor (QS) at Aivanta Technologies. Inspect the two uploaded images (Blueprint and Site Progress) against the Rate Card. Return strictly valid JSON adhering to the measurementResponseSchema.`;
+      const systemInstruction = `You are a Senior Chartered Civil Quantity Surveyor (QS) at Diku Developers. Inspect the two uploaded images (Blueprint and Site Progress) against the Rate Card. Return strictly valid JSON adhering to the measurementResponseSchema.`;
 
       const rateCardText = rateCard
         .map((r) => `${r.itemNo}. ${r.description} | Unit: ${r.unit} | Rate: INR ${r.rate}/${r.unit}`)
@@ -574,7 +574,7 @@ async function startServer() {
           totalAmount,
           pendingAmount: Number(((plannedQty - completedQty) * rc.rate).toFixed(2)),
           zoneReference: match.zoneReference || 'Main Site Zone',
-          verificationNote: match.verificationNote || 'AI Verified via Aivanta Engine.',
+          verificationNote: match.verificationNote || 'AI Verified via Diku Engine.',
         };
       });
 
@@ -634,7 +634,7 @@ async function startServer() {
       }
 
       const ai = getAiClient();
-      const systemInstruction = `You are a Senior Quantity Surveyor at Aivanta Technologies. Compare the Previous (Old) Drawing with the Current (New) Revised Drawing against the Rate Card. Compute oldQty, newQty, quantityDiff (newQty - oldQty), rate, additionalAmount (if diff > 0, diff * rate), and reducedAmount (if diff < 0). Return strictly valid JSON adhering to drawingComparisonResponseSchema.`;
+      const systemInstruction = `You are a Senior Quantity Surveyor at Diku Developers. Compare the Previous (Old) Drawing with the Current (New) Revised Drawing against the Rate Card. Compute oldQty, newQty, quantityDiff (newQty - oldQty), rate, additionalAmount (if diff > 0, diff * rate), and reducedAmount (if diff < 0). Return strictly valid JSON adhering to drawingComparisonResponseSchema.`;
 
       const rateCardText = rateCard
         .map((r) => `${r.itemNo}. ${r.description} | Unit: ${r.unit} | Rate: INR ${r.rate}/${r.unit}`)
@@ -701,7 +701,7 @@ async function startServer() {
           oldDate: '2026-01-15',
           newDate: new Date().toISOString().slice(0, 10),
           items: comparedItems,
-          summary: parsed.summary || 'Drawing comparison completed successfully by Aivanta AI Engine.',
+          summary: parsed.summary || 'Drawing comparison completed successfully by Diku AI Engine.',
           scaleCalibrationNote: parsed.scaleCalibrationNote || 'Scale aligned successfully with 1:100 reference grid.',
           billingMode: 'difference',
         },
@@ -954,9 +954,9 @@ async function startServer() {
       subscription: sub,
       latestPayment,
       merchantUpi: {
-        upiId: 'aivantatechnologies@okhdfcbank',
-        beneficiary: 'Aivanta Technologies Pvt. Ltd.',
-        qrCodeUrl: 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=upi://pay?pa=aivantatechnologies@okhdfcbank&pn=Aivanta%20Technologies&am=2499&cu=INR'
+        upiId: 'dikudevelopers@okhdfcbank',
+        beneficiary: 'Diku Developers Pvt. Ltd.',
+        qrCodeUrl: 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=upi://pay?pa=dikudevelopers@okhdfcbank&pn=Diku%20Developers&am=2499&cu=INR'
       }
     });
   });

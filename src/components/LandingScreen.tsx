@@ -16,7 +16,7 @@ export function LandingScreen({ onOpenAuth }: LandingScreenProps) {
           </div>
           <div>
             <h1 className="text-xl font-extrabold tracking-tight">SiteMeasure AI</h1>
-            <p className="text-xs text-indigo-400 font-semibold uppercase tracking-wider">Aivanta Technologies</p>
+            <p className="text-xs text-indigo-400 font-semibold uppercase tracking-wider">Diku Developers</p>
           </div>
         </div>
         <button
@@ -111,7 +111,7 @@ export function LandingScreen({ onOpenAuth }: LandingScreenProps) {
 
       {/* Footer */}
       <footer className="max-w-7xl w-full mx-auto p-6 border-t border-slate-800 text-center text-xs text-slate-500">
-        © 2026 Aivanta Technologies. All rights reserved. SiteMeasure AI Autonomous Quantity Surveying SaaS.
+        © 2026 Diku Developers. All rights reserved. SiteMeasure AI Autonomous Quantity Surveying SaaS.
       </footer>
     </div>
   );
