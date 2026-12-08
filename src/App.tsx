@@ -40,6 +40,7 @@ import { BillingDashboardView } from './components/BillingDashboardView';
 import { SavedBillsView } from './components/SavedBillsView';
 import { PrintInvoiceSheet } from './components/PrintInvoiceSheet';
 import { DrawingComparisonView } from './components/DrawingComparisonView';
+import { AdBanner } from './components/AdBanner';
 
 const STORAGE_KEYS = {
   projectInfo: 'sitemeasure_project_info_v2',
@@ -712,7 +713,7 @@ export default function App() {
           <footer className="no-print bg-white border-t border-slate-200 py-4 mt-auto text-center overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 flex flex-col items-center justify-center gap-1">
               <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">Advertisement</div>
-              <div id="container-banner-320-50" className="min-h-[50px] min-w-[320px] flex items-center justify-center bg-slate-50 border border-slate-100 rounded"></div>
+              <AdBanner />
             </div>
           </footer>
         </div>

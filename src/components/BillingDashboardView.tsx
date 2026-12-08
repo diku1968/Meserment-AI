@@ -19,6 +19,7 @@ import {
   numberToIndianWords,
   recalculateBillingReport,
 } from '../utils/format';
+import { AdNative } from './AdNative';
 
 interface BillingDashboardViewProps {
   report: BillingReport | null;
@@ -613,11 +614,7 @@ export function BillingDashboardView({
         </div>
       </section>
 
-      {/* Native Banner Ad Widget (4:1 Layout) */}
-      <section aria-label="Sponsored Content" className="bg-white border border-slate-200 rounded-lg p-5 text-center overflow-hidden mt-8 shadow-xs">
-        <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2">Sponsored Content</div>
-        <div id="container-a55f9a09f6b11e410b601a616898ad69" className="mx-auto min-h-[90px] flex items-center justify-center"></div>
-      </section>
+      <AdNative />
     </div>
   );
 }
