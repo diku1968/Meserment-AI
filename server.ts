@@ -28,18 +28,56 @@ if (firebaseConfig.projectId && !(admin as any).apps?.length) {
 }
 
 const PAYMENTS_FILE = path.resolve(__dirname, 'payments_store.json');
-function loadPaymentsStore(): { payments: any[]; subscriptions: Record<string, any> } {
+function loadPaymentsStore(): {
+  payments: any[];
+  subscriptions: Record<string, any>;
+  userRoles: Record<string, string>;
+  userStatus: Record<string, string>;
+  auditLogs: any[];
+} {
   try {
     if (fs.existsSync(PAYMENTS_FILE)) {
-      return JSON.parse(fs.readFileSync(PAYMENTS_FILE, 'utf-8'));
+      const raw = JSON.parse(fs.readFileSync(PAYMENTS_FILE, 'utf-8'));
+      return {
+        payments: raw.payments || [],
+        subscriptions: raw.subscriptions || {},
+        userRoles: raw.userRoles || { 'dhirenpathak1970@gmail.com': 'SUPER_ADMIN' },
+        userStatus: raw.userStatus || {},
+        auditLogs: raw.auditLogs || []
+      };
     }
   } catch {}
-  return { payments: [], subscriptions: {} };
+  return {
+    payments: [],
+    subscriptions: {},
+    userRoles: { 'dhirenpathak1970@gmail.com': 'SUPER_ADMIN' },
+    userStatus: {},
+    auditLogs: []
+  };
 }
-function savePaymentsStore(store: { payments: any[]; subscriptions: Record<string, any> }) {
+function savePaymentsStore(store: {
+  payments: any[];
+  subscriptions: Record<string, any>;
+  userRoles: Record<string, string>;
+  userStatus: Record<string, string>;
+  auditLogs: any[];
+}) {
   try {
     fs.writeFileSync(PAYMENTS_FILE, JSON.stringify(store, null, 2));
   } catch {}
+}
+
+function recordAuditLog(action: string, details: string, userEmail: string) {
+  const store = loadPaymentsStore();
+  store.auditLogs.unshift({
+    id: `log_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+    timestamp: new Date().toISOString(),
+    action,
+    details: `${details} (by ${userEmail})`,
+    status: 'SUCCESS'
+  });
+  if (store.auditLogs.length > 50) store.auditLogs.pop();
+  savePaymentsStore(store);
 }
 
 async function verifyTokenAndTenant(req: Request, res: Response, next: Function) {
@@ -52,11 +90,34 @@ async function verifyTokenAndTenant(req: Request, res: Response, next: Function)
   try {
     const decoded = await (admin as any).auth().verifyIdToken(token);
     const email = decoded.email || '';
-    const isAdmin = email === 'dhirenpathak1970@gmail.com' || email.includes('admin');
+    const store = loadPaymentsStore();
+
+    let role = store.userRoles[decoded.uid] || store.userRoles[email];
+    if (!role) {
+      if (email === 'dhirenpathak1970@gmail.com') {
+        role = 'SUPER_ADMIN';
+        store.userRoles[decoded.uid] = 'SUPER_ADMIN';
+        store.userRoles[email] = 'SUPER_ADMIN';
+        savePaymentsStore(store);
+      } else if (email.includes('admin')) {
+        role = 'ADMIN';
+        store.userRoles[decoded.uid] = 'ADMIN';
+      } else {
+        role = 'CLIENT';
+        store.userRoles[decoded.uid] = 'CLIENT';
+      }
+    }
+
+    const isSuspended = store.userStatus[decoded.uid] === 'SUSPENDED' || store.userStatus[email] === 'SUSPENDED';
+    if (isSuspended && !req.path.includes('/api/health')) {
+      res.status(403).json({ error: 'Forbidden: Account is suspended by administrator.' });
+      return;
+    }
+
     (req as any).user = {
       uid: decoded.uid,
       email,
-      role: isAdmin ? 'ADMIN' : 'CLIENT',
+      role,
       organizationId: decoded.uid,
     };
     next();
@@ -76,18 +137,19 @@ async function verifySubscriptionAndTenant(req: Request, res: Response, next: Fu
   try {
     const decoded = await (admin as any).auth().verifyIdToken(token);
     const email = decoded.email || '';
-    const isAdmin = email === 'dhirenpathak1970@gmail.com' || email.includes('admin') || decoded.role === 'ADMIN';
-    
     const store = loadPaymentsStore();
+    const role = store.userRoles[decoded.uid] || store.userRoles[email] || (email === 'dhirenpathak1970@gmail.com' ? 'SUPER_ADMIN' : 'CLIENT');
+    const isAdmin = role === 'ADMIN' || role === 'SUPER_ADMIN';
+    
     const sub = store.subscriptions[decoded.uid] || { status: 'PENDING_PAYMENT', engineerStatus: 'PENDING_ENGINEER_APPROVAL' };
     const isSubActive = isAdmin || (sub.status === 'ACTIVE' && (!sub.expiresAt || new Date(sub.expiresAt) > new Date()));
     const isEngineerApproved = isAdmin || (sub.engineerStatus === 'APPROVED');
-    const isNotSuspended = sub.status !== 'SUSPENDED' && sub.engineerStatus !== 'REJECTED';
+    const isNotSuspended = store.userStatus[decoded.uid] !== 'SUSPENDED' && sub.status !== 'SUSPENDED' && sub.engineerStatus !== 'REJECTED';
 
     (req as any).user = {
       uid: decoded.uid,
       email,
-      role: isAdmin ? 'ADMIN' : 'CLIENT',
+      role,
       organizationId: decoded.uid,
       subscriptionActive: isSubActive,
       engineerApproved: isEngineerApproved,
@@ -111,8 +173,20 @@ async function verifySubscriptionAndTenant(req: Request, res: Response, next: Fu
 
 async function verifyAdmin(req: Request, res: Response, next: Function) {
   await verifyTokenAndTenant(req, res, () => {
-    if ((req as any).user?.role !== 'ADMIN') {
+    const role = (req as any).user?.role;
+    if (role !== 'ADMIN' && role !== 'SUPER_ADMIN') {
       res.status(403).json({ error: 'Forbidden: Admin access required.' });
+      return;
+    }
+    next();
+  });
+}
+
+async function verifySuperAdmin(req: Request, res: Response, next: Function) {
+  await verifyTokenAndTenant(req, res, () => {
+    const role = (req as any).user?.role;
+    if (role !== 'SUPER_ADMIN') {
+      res.status(403).json({ error: 'Forbidden: Super Admin access required.' });
       return;
     }
     next();
@@ -661,16 +735,43 @@ async function startServer() {
   });
 
   // ADMIN ENDPOINTS
+  app.get('/api/admin/users', verifyAdmin, async (_req: Request, res: Response) => {
+    try {
+      const listUsersResult = await (admin as any).auth().listUsers(100);
+      const store = loadPaymentsStore();
+      const users = listUsersResult.users.map((u: any) => {
+        const role = store.userRoles[u.uid] || store.userRoles[u.email] || (u.email === 'dhirenpathak1970@gmail.com' ? 'SUPER_ADMIN' : 'CLIENT');
+        const status = store.userStatus[u.uid] || store.userStatus[u.email] || 'ACTIVE';
+        const sub = store.subscriptions[u.uid] || { status: 'PENDING_PAYMENT', engineerStatus: 'PENDING_ENGINEER_APPROVAL' };
+        return {
+          uid: u.uid,
+          email: u.email,
+          displayName: u.displayName || 'User',
+          role,
+          status,
+          subscription: sub,
+          metadata: u.metadata
+        };
+      });
+      res.json({ users });
+    } catch (err: unknown) {
+      res.status(500).json({ error: extractCleanErrorMessage(err) });
+    }
+  });
+
   app.get('/api/admin/clients', verifyAdmin, async (_req: Request, res: Response) => {
     try {
-      const listUsersResult = await (admin as any).auth().listUsers(50);
+      const listUsersResult = await (admin as any).auth().listUsers(100);
+      const store = loadPaymentsStore();
       const clients = listUsersResult.users.map((u: any) => ({
         uid: u.uid,
         email: u.email,
         displayName: u.displayName || 'Client User',
         disabled: u.disabled,
         metadata: u.metadata,
-        role: u.email === 'dhirenpathak1970@gmail.com' ? 'ADMIN' : 'CLIENT'
+        role: store.userRoles[u.uid] || store.userRoles[u.email] || 'CLIENT',
+        status: store.userStatus[u.uid] || 'ACTIVE',
+        subscription: store.subscriptions[u.uid] || { status: 'PENDING_PAYMENT', engineerStatus: 'PENDING_ENGINEER_APPROVAL' }
       }));
       res.json({ clients });
     } catch (err: unknown) {
@@ -678,13 +779,41 @@ async function startServer() {
     }
   });
 
+  app.post('/api/admin/users/:uid/role', verifySuperAdmin, async (req: Request, res: Response) => {
+    const adminUser = (req as any).user;
+    const { uid } = req.params;
+    const { role } = req.body;
+    if (!['ADMIN', 'CLIENT'].includes(role)) {
+      res.status(400).json({ error: 'Invalid role. Must be ADMIN or CLIENT.' });
+      return;
+    }
+    const store = loadPaymentsStore();
+    store.userRoles[uid] = role;
+    savePaymentsStore(store);
+
+    recordAuditLog('ROLE_CHANGE', `Changed user ${uid} role to ${role}`, adminUser.email);
+    res.json({ success: true, uid, role });
+  });
+
+  app.post('/api/admin/users/:uid/suspend', verifySuperAdmin, async (req: Request, res: Response) => {
+    const adminUser = (req as any).user;
+    const { uid } = req.params;
+    const { status } = req.body;
+    if (!['ACTIVE', 'SUSPENDED'].includes(status)) {
+      res.status(400).json({ error: 'Invalid status. Must be ACTIVE or SUSPENDED.' });
+      return;
+    }
+    const store = loadPaymentsStore();
+    store.userStatus[uid] = status;
+    savePaymentsStore(store);
+
+    recordAuditLog('USER_SUSPEND', `Set user ${uid} status to ${status}`, adminUser.email);
+    res.json({ success: true, uid, status });
+  });
+
   app.get('/api/admin/audit', verifyAdmin, async (_req: Request, res: Response) => {
-    res.json({
-      auditLogs: [
-        { id: 'log-1', timestamp: new Date().toISOString(), action: 'PROJECT_ACCESS', status: 'SUCCESS', details: 'Tenant isolated access verified' },
-        { id: 'log-2', timestamp: new Date(Date.now() - 3600000).toISOString(), action: 'TOKEN_VERIFICATION', status: 'SUCCESS', details: 'Firebase Admin JWT verified' }
-      ]
-    });
+    const store = loadPaymentsStore();
+    res.json({ auditLogs: store.auditLogs || [] });
   });
 
   // PAYMENT & SUBSCRIPTION ENDPOINTS
@@ -718,20 +847,20 @@ async function startServer() {
     };
 
     store.payments.push(newPayment);
-    store.subscriptions[user.uid] = {
-      status: 'PAYMENT_SUBMITTED',
-      planId: newPayment.planId,
-      submittedAt: newPayment.submittedAt,
-    };
+    if (!store.subscriptions[user.uid]) store.subscriptions[user.uid] = {};
+    store.subscriptions[user.uid].status = 'PAYMENT_SUBMITTED';
+    store.subscriptions[user.uid].planId = newPayment.planId;
+    store.subscriptions[user.uid].submittedAt = newPayment.submittedAt;
     savePaymentsStore(store);
 
+    recordAuditLog('PAYMENT_SUBMIT', `User ${user.email} submitted payment UTR ${utr}`, user.email);
     res.json({ success: true, payment: newPayment });
   });
 
   app.get('/api/payment/status', verifyTokenAndTenant, (req: Request, res: Response) => {
     const user = (req as any).user;
     const store = loadPaymentsStore();
-    const sub = store.subscriptions[user.uid] || { status: 'PENDING_PAYMENT' };
+    const sub = store.subscriptions[user.uid] || { status: 'PENDING_PAYMENT', engineerStatus: 'PENDING_ENGINEER_APPROVAL' };
     const latestPayment = store.payments.slice().reverse().find((p: any) => p.uid === user.uid);
     res.json({
       subscription: sub,
@@ -768,24 +897,15 @@ async function startServer() {
     const startDate = new Date();
     const expiresAt = new Date(startDate.getTime() + durationDays * 24 * 60 * 60 * 1000).toISOString();
 
-    store.subscriptions[payment.uid] = {
-      status: 'ACTIVE',
-      planId: payment.planId,
-      startedAt: startDate.toISOString(),
-      expiresAt,
-      approvedBy: adminUser.email,
-    };
+    if (!store.subscriptions[payment.uid]) store.subscriptions[payment.uid] = {};
+    store.subscriptions[payment.uid].status = 'ACTIVE';
+    store.subscriptions[payment.uid].planId = payment.planId;
+    store.subscriptions[payment.uid].startedAt = startDate.toISOString();
+    store.subscriptions[payment.uid].expiresAt = expiresAt;
+    store.subscriptions[payment.uid].approvedBy = adminUser.email;
     savePaymentsStore(store);
 
-    try {
-      await (admin as any).auth().setCustomUserClaims(payment.uid, {
-        role: 'CLIENT',
-        subscriptionActive: true,
-      });
-    } catch (err) {
-      console.warn('Failed to set Firebase Custom Claims:', err);
-    }
-
+    recordAuditLog('PAYMENT_APPROVE', `Approved payment ${paymentId} for ${payment.email}`, adminUser.email);
     res.json({ success: true, payment, subscription: store.subscriptions[payment.uid] });
   });
 
@@ -805,13 +925,12 @@ async function startServer() {
     payment.rejectedAt = new Date().toISOString();
     payment.rejectionNote = rejectionNote || 'Invalid UTR or payment amount mismatch.';
 
-    store.subscriptions[payment.uid] = {
-      ...store.subscriptions[payment.uid],
-      status: 'REJECTED',
-      rejectionNote: payment.rejectionNote,
-    };
+    if (!store.subscriptions[payment.uid]) store.subscriptions[payment.uid] = {};
+    store.subscriptions[payment.uid].status = 'REJECTED';
+    store.subscriptions[payment.uid].rejectionNote = payment.rejectionNote;
     savePaymentsStore(store);
 
+    recordAuditLog('PAYMENT_REJECT', `Rejected payment ${paymentId} for ${payment.email}`, adminUser.email);
     res.json({ success: true, payment });
   });
 
@@ -828,6 +947,8 @@ async function startServer() {
     store.subscriptions[uid].engineerApprovedAt = new Date().toISOString();
     store.subscriptions[uid].engineerNotes = notes || 'Site inspection and drawings verified.';
     savePaymentsStore(store);
+
+    recordAuditLog('ENGINEER_APPROVE', `Approved engineer review for user ${uid}`, adminUser.email);
     res.json({ success: true, subscription: store.subscriptions[uid] });
   });
 
@@ -844,6 +965,8 @@ async function startServer() {
     store.subscriptions[uid].engineerRejectedAt = new Date().toISOString();
     store.subscriptions[uid].engineerNotes = notes || 'Site measurements or blueprint dimensions non-compliant.';
     savePaymentsStore(store);
+
+    recordAuditLog('ENGINEER_REJECT', `Rejected engineer review for user ${uid}`, adminUser.email);
     res.json({ success: true, subscription: store.subscriptions[uid] });
   });
 
