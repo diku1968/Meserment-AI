@@ -40,7 +40,7 @@ import { BillingDashboardView } from './components/BillingDashboardView';
 import { SavedBillsView } from './components/SavedBillsView';
 import { PrintInvoiceSheet } from './components/PrintInvoiceSheet';
 import { DrawingComparisonView } from './components/DrawingComparisonView';
-import { AdBanner } from './components/AdBanner';
+import { AdsterraBanner } from './components/AdsterraBanner';
 
 const STORAGE_KEYS = {
   projectInfo: 'sitemeasure_project_info_v2',
@@ -558,7 +558,7 @@ export default function App() {
 
   return (
     <>
-      <div className="no-print min-h-screen flex bg-slate-50 text-slate-900">
+      <div className="no-print min-h-screen w-full bg-gradient-to-br from-[#0f172a] via-[#1e3a8a] to-[#172554] text-white flex">
         <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
           {sidebarContent}
         </aside>
@@ -713,7 +713,7 @@ export default function App() {
           <footer className="no-print bg-white border-t border-slate-200 py-4 mt-auto text-center overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 flex flex-col items-center justify-center gap-1">
               <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">Advertisement</div>
-              <AdBanner />
+              <AdsterraBanner />
             </div>
           </footer>
         </div>

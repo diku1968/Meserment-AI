@@ -19,7 +19,7 @@ import {
   numberToIndianWords,
   recalculateBillingReport,
 } from '../utils/format';
-import { AdNative } from './AdNative';
+
 
 interface BillingDashboardViewProps {
   report: BillingReport | null;
@@ -614,7 +614,7 @@ export function BillingDashboardView({
         </div>
       </section>
 
-      <AdNative />
+
     </div>
   );
 }
