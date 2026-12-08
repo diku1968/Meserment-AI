@@ -16,6 +16,8 @@ import {
   LogIn,
   LogOut,
   UserCheck,
+  BookOpen,
+  Scale,
 } from 'lucide-react';
 import { GoogleGenAI, Type } from '@google/genai';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
@@ -40,6 +42,8 @@ import { BillingDashboardView } from './components/BillingDashboardView';
 import { SavedBillsView } from './components/SavedBillsView';
 import { PrintInvoiceSheet } from './components/PrintInvoiceSheet';
 import { DrawingComparisonView } from './components/DrawingComparisonView';
+import { MeasurementBookView } from './components/MeasurementBookView';
+import { ReconciliationDashboardView } from './components/ReconciliationDashboardView';
 import { AdsterraBanner } from './components/AdsterraBanner';
 
 const STORAGE_KEYS = {
@@ -457,6 +461,8 @@ export default function App() {
     { id: 'setup', label: 'Site & Drawings', icon: Compass },
     { id: 'rates', label: 'Rate Card (BOQ)', icon: TableProperties, meta: `${rateCard.length}` },
     { id: 'comparison', label: 'Drawing Comparison', icon: GitCompare, meta: comparisonReport ? 'New' : undefined },
+    { id: 'mb', label: 'Measurement Book (MB)', icon: BookOpen },
+    { id: 'reconciliation', label: 'Reconciliation', icon: Scale },
     {
       id: 'report',
       label: 'Measurement & Bill',
@@ -677,6 +683,21 @@ export default function App() {
                 comparisonReport={comparisonReport}
                 onUpdateComparisonReport={setComparisonReport}
                 onGenerateBillFromComparison={handleGenerateBillFromComparison}
+                token={idToken}
+              />
+            )}
+
+            {activeTab === 'mb' && (
+              <MeasurementBookView
+                rateCard={rateCard}
+                projectName={projectInfo.projectName}
+              />
+            )}
+
+            {activeTab === 'reconciliation' && (
+              <ReconciliationDashboardView
+                activeReport={activeReport}
+                rateCard={rateCard}
                 token={idToken}
               />
             )}

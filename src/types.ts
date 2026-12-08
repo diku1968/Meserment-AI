@@ -127,4 +127,40 @@ export interface ReconciliationReport {
   items: ReconciliationItem[];
 }
 
-export type ActiveTab = 'setup' | 'rates' | 'report' | 'comparison' | 'reconciliation' | 'history' | 'admin';
+export interface ProjectEntity {
+  id: string;
+  projectName: string;
+  clientName: string;
+  siteLocation: string;
+  contractorName: string;
+  workOrderNo: string;
+  startDate: string;
+  completionDate: string;
+  contractAmount: number;
+  status: 'ACTIVE' | 'ARCHIVED' | 'COMPLETED';
+  createdAt: string;
+}
+
+export interface MBEntryItem {
+  id: string;
+  itemNo: number;
+  description: string;
+  unit: string;
+  count: number;
+  length: number;
+  breadth: number;
+  height: number;
+  calculatedQty: number;
+  remarks: string;
+}
+
+export interface MBReport {
+  id: string;
+  projectName: string;
+  mbNumber: string;
+  recordedDate: string;
+  engineerName: string;
+  entries: MBEntryItem[];
+}
+
+export type ActiveTab = 'projects' | 'setup' | 'rates' | 'mb' | 'report' | 'comparison' | 'reconciliation' | 'history' | 'admin';
